@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nuestro Viaje en el Tiempo ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #f5c96b;
+      --gold-soft: rgba(245, 201, 107, 0.25);
+      --bg: #07090f;
+      --glass: rgba(12, 16, 28, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --text-main: #ffffff;
+      --text-muted: #d6dbe8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* Fondo ambiental difuminado */
+    #ambient-bg {
+      position: fixed;
+      inset: -10%;
+      width: 120%;
+      height: 120%;
+      background-size: cover;
+      background-position: center;
+      filter: blur(36px) brightness(0.32) saturate(1.25);
+      transition: background-image 0.9s ease, opacity 0.9s ease;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Contenedor principal 100% pantalla completa */
+    #app {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Barra superior estilo Stories + Controles */
+    .top-hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+      background: linear-gradient(to bottom, rgba(5, 7, 13, 0.85), rgba(5, 7, 13, 0));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .progress-segments {
+      display: grid;
+      grid-template-columns: repeat(18, 1fr);
+      gap: 4px;
+      width: 100%;
+    }
+
+    .segment {
+      height: 3.5px;
+      background: rgba(255, 255, 255, 0.24);
+      border-radius: 99px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .segment-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--gold);
+      border-radius: 99px;
+      transition: width 0.1s linear;
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .era-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .hud-buttons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: var(--gold);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pill-btn.active {
+      background: rgba(245, 201, 107, 0.2);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Escenario central */
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Fotografía en pantalla completa sin recortes */
+    .media-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 0.85s ease, transform 10s ease-out;
+      pointer-events: none;
+    }
+
+    .media-photo.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Video en pantalla completa */
+    .media-video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      z-index: 5;
+    }
+
+    /* Capa inferior con texto grande y legible */
+    .caption-overlay {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 25;
+      padding: 64px 22px max(28px, env(safe-area-inset-bottom));
+      background: linear-gradient(
+        to top,
+        rgba(5, 7, 13, 0.96) 0%,
+        rgba(5, 7, 13, 0.82) 55%,
+        rgba(5, 7, 13, 0) 100%
+      );
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .caption-box {
+      max-width: 920px;
+      width: 100%;
+    }
+
+    .caption-text {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.75rem, 4vw, 3rem);
+      font-weight: 700;
+      line-height: 1.22;
+      color: #ffffff;
+      text-shadow: 0 3px 18px rgba(0, 0, 0, 0.95);
+      animation: fadeUp 0.65s ease both;
+    }
+
+    .caption-sub {
+      font-size: clamp(0.95rem, 1.8vw, 1.15rem);
+      color: var(--gold);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+    }
+
+    /* Botones solo para portada y cierre */
+    .action-btn {
+      padding: 14px 32px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn.primary {
+      background: linear-gradient(135deg, #f5c96b, #d89b2b);
+      color: #141006;
+      border: none;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(245, 201, 107, 0.35);
+    }
+
+    .action-btn.primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(245, 201, 107, 0.5);
+    }
+
+    /* Pantalla de Portada y Pantalla de Texto Intermedio */
+    .center-card {
+      position: relative;
+      z-index: 15;
+      max-width: 820px;
+      width: 90%;
+      padding: clamp(28px, 5vw, 52px);
+      border-radius: 28px;
+      background: rgba(10, 14, 24, 0.78);
+      border: 1px solid rgba(245, 201, 107, 0.35);
+      backdrop-filter: blur(20px);
+      text-align: center;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75);
+      animation: fadeUp 0.7s ease both;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      color: var(--gold);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.2rem, 5.5vw, 4.1rem);
+      font-weight: 700;
+      line-height: 1.12;
+      margin-bottom: 16px;
+      background: linear-gradient(180deg, #ffffff 30%, #f5c96b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      font-size: clamp(1.05rem, 2vw, 1.25rem);
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    /* Efecto visual de Turbulencia Temporal */
+    .turbulence-shake {
+      animation: shakeHard 0.38s infinite ease-in-out;
+    }
+
+    .warp-vortex {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      background: radial-gradient(circle at center, rgba(245, 201, 107, 0.22) 0%, rgba(124, 58, 237, 0.25) 42%, rgba(5, 7, 13, 0.96) 80%);
+      animation: pulseWarp 1.6s infinite alternate ease-in-out;
+      pointer-events: none;
+    }
+
+    /* Destello sutil al hacer doble tap en izquierda o derecha */
+    .tap-feedback {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 35;
+      padding: 14px 20px;
+      border-radius: 999px;
+      background: rgba(12, 16, 28, 0.78);
+      border: 1px solid rgba(245, 201, 107, 0.45);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 1rem;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .tap-feedback.left { left: 20px; }
+    .tap-feedback.right { right: 20px; }
+    .tap-feedback.show {
+      opacity: 1;
+      transform: translateY(-50%) scale(1.05);
+    }
+
+    /* Confeti final */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shakeHard {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-5px, 4px) rotate(-0.8deg); }
+      40% { transform: translate(6px, -4px) rotate(0.9deg); }
+      60% { transform: translate(-4px, -3px) rotate(-0.6deg); }
+      80% { transform: translate(5px, 3px) rotate(0.7deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    @keyframes pulseWarp {
+      from { transform: scale(1); opacity: 0.75; }
+      to { transform: scale(1.12); opacity: 1; }
+    }
+
+    @media (max-width: 640px) {
+      .caption-text {
+        font-size: 1.65rem;
+        line-height: 1.25;
+      }
+      .pill-btn span.hide-mobile {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="ambient-bg"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Indicador visual sutil al hacer doble tap en móvil -->
+  <div id="tap-left-badge" class="tap-feedback left">« Anterior</div>
+  <div id="tap-right-badge" class="tap-feedback right">Siguiente »</div>
+
+  <!-- Audios ambientales -->
+  <video id="bgm-past" src="https://res.cloudinary.com/dkc3irbdr/video/upload/v1795735724/Pasado_rthgy1.mp4" loop playsinline preload="auto" style="display:none"></video>
+  <video id="bgm-turbulence" src="https://res.cloudinary.com/dkc3irbdr/video/upload/v1795735725/Turbulencia_g16spw.mp4" loop playsinline preload="auto" style="display:none"></video>
+  <video id="bgm-future" src="https://res.cloudinary.com/dkc3irbdr/video/upload/v1795735725/Continuar_cmi4n2.mp4" loop playsinline preload="auto" style="display:none"></video>
+
+  <div id="app">
+    <!-- Barra superior -->
+    <header class="top-hud" id="top-hud" style="display:none;">
+      <div class="progress-segments" id="progress-segments"></div>
+      <div class="hud-controls">
+        <div class="era-pill" id="era-label">Recuerdos</div>
+        <div class="hud-buttons">
+          <button class="pill-btn active" id="btn-mode" title="Cambiar entre Automático (10s) y Manual">
+            ⏱️ <span id="mode-text">Auto (10s)</span>
+          </button>
+          <button class="pill-btn" id="btn-mute" title="Silenciar o activar música">
+            🔊 <span class="hide-mobile" id="mute-text">Sonido</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Escenario principal -->
+    <main class="stage" id="stage"></main>
+
+    <!-- Textos grandes abajo (sin botones de anterior/siguiente) -->
+    <footer class="caption-overlay" id="caption-overlay" style="display:none;">
+      <div class="caption-box">
+        <div class="caption-sub" id="caption-sub" style="display:none;"></div>
+        <h2 class="caption-text" id="caption-text"></h2>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const PHOTO_DURATION_MS = 10000; // 10 segundos por foto en modo automático
+
+    const SCENES = [
+      // 0: Portada inicial
+      {
+        type: 'cover',
+        era: 'Inicio',
+        audio: 'none',
+        kicker: 'Una sorpresa muy especial para ustedes',
+        title: 'Nuestro Viaje en el Tiempo',
+        desc: 'Antes de mirar hacia adelante, hagamos una pausa para recordar los momentos que nos trajeron hasta aquí…'
+      },
+      // 1: Foto pasado 1
+      {
+        type: 'photo',
+        era: 'Capítulo I · Ayer',
+        audio: 'past',
+        src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1795733454/IMG_20250501_121242265_lp3bcw.jpg',
+        text: '¿Ya pasó tiempo de aquella primera gran sorpresa, verdad?'
+      },
+      // 2: Foto pasado 2
+      {
+        type: 'photo',
+        era: 'Capítulo I · Ayer',
+        audio: 'past',
+        src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1795733454/IMG_20250502_175057034_t2nehc.jpg',
+        text: 'En ese viaje demostraron su valentía y vencieron sus miedos.'
+      },
+      // 3: Foto pasado 3
+      {
+        type: 'photo',
+        era: 'Capítulo I · Ayer',
+        audio: 'past',
+        src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1795733453/IMG_20250511_121339451_HDR_rhsao1.jpg',
+        text: 'Juntas conquistaron una de las maravillas del mundo moderno.'
+      },
+      // 4: Foto pasado 4
+      {
+        type: 'photo',
+        era: 'Capítulo I · Ayer',
+        audio: 'past',
+        src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1795733453/IMG_20250514_215102687_dvl0gd.jpg',
+        text: 'Hasta sobrevivieron a un temblor… ¡pero las risas nunca faltaron!'
+      },
+      // 5: Foto pasado 5
+      {
+        type: 'photo',
+        era: 'Capítulo I · Ayer',
+        audio: 'past',
+        src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1795733454/IMG_20250504_170600449_hruzcr.jpg',
+        text: 'Y celebraron un logro personal inolvidable para sus vidas.'
+      },
+      // 6: Turbulencia temporal
+      {
+        type: 'turbulence',
+        era: '⚠️ Anomalía Temporal',
+        audio: 'turbulence',
+        kicker: '¡Sujétense fuerte!',
+        title: '¿Qué está pasando? ¿No sienten una turbulencia?',
+        desc: 'Esperen… esos aromas, esos sabores… ¿dónde estamos? Fue solo un susto… sigamos.'
+      },
+      // 7: Foto futuro 1
+      {
+        type: 'photo',
+        era: 'Capítulo II · ¿Dónde es esto?',
+        audio: 'future',
+        src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1795730979/Lindo_Cuetzalan_hki00z.jpg',
+        text: 'Ese día terminamos cansadas, ¿verdad?… Esperen, ¿cuándo fuimos ahí?'
+      },
+      // 8: Foto futuro 2
+      {
+        type: 'photo',
+        era: 'Capítulo II · ¿Dónde es esto?',
+        audio: 'future',
+        src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1795730979/Cuetzalan_Escaleras_maunph.jpg',
+        text: 'Un pequeño inconveniente en el camino, pero ¡qué espectáculo nos regaló la naturaleza!'
+      },
+      // 9: Foto futuro 3
+      {
+        type: 'photo',
+        era: 'Capítulo II · ¿Dónde es esto?',
+        audio: 'future',
+        src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1795730981/Cuetzalan_lnxs4x.jpg',
+        text: 'Esperen un momento… ¿qué…?'
+      },
+      // 10: Foto futuro 4
+      {
+        type: 'photo',
+        era: 'Capítulo II · ¿Dónde es esto?',
+        audio: 'future',
+        src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1795730981/Oaxaca_qpwhld.jpg',
+        text: '¿Dónde estamos? ¿Lo recuerdan?'
+      },
+      // 11: Intro Video 1 + Video 1 (Oaxaca)
+      {
+        type: 'video_intro',
+        era: 'Destino 1 · Oaxaca',
+        audio: 'future',
+        kicker: 'Una breve pausa… ¡ah, ya recordé!',
+        title: 'Viajamos al futuro…',
+        desc: '¿Se les antoja una… tlayudita?'
+      },
+      {
+        type: 'video',
+        era: 'Destino 1 · Oaxaca',
+        audio: 'none',
+        src: 'https://res.cloudinary.com/dkc3irbdr/video/upload/v1795733023/Oaxaca_emotivo_2_qpfoyy.mp4',
+        text: '¿Se les antoja una… tlayudita?'
+      },
+      // 12: Intro Video 2 + Video 2 (Atlixco)
+      {
+        type: 'video_intro',
+        era: 'Destino 2 · Atlixco, Puebla',
+        audio: 'none',
+        kicker: 'Siguiente parada',
+        title: 'Un recorrido floral para descubrir los sabores de México',
+        desc: '¿Qué tal un rico y delicioso… ¡Mole Poblano en Atlixco?!'
+      },
+      {
+        type: 'video',
+        era: 'Destino 2 · Atlixco, Puebla',
+        audio: 'none',
+        src: 'https://res.cloudinary.com/dkc3irbdr/video/upload/v1795733023/Atlixco_wiqu6y.mp4',
+        text: '¡Un rico y delicioso Mole Poblano en Atlixco!'
+      },
+      // 13: Intro Video 3 + Video 3 (Cuetzalan)
+      {
+        type: 'video_intro',
+        era: 'Destino 3 · Cuetzalan, Puebla',
+        audio: 'none',
+        kicker: 'Y para cerrar con broche de oro…',
+        title: 'No puede existir un viaje sin…',
+        desc: '¡Cafeeeeeé en la densa niebla de Cuetzalan!'
+      },
+      {
+        type: 'video',
+        era: 'Destino 3 · Cuetzalan, Puebla',
+        audio: 'none',
+        src: 'https://res.cloudinary.com/dkc3irbdr/video/upload/v1795733025/Cuetzalan_zref7j.mp4',
+        text: '¡Cafeeeeeé en la densa niebla de Cuetzalan!'
+      },
+      // 14: Gran Final
+      {
+        type: 'final',
+        era: '¡Sorpresa Revelada!',
+        audio: 'future',
+        kicker: 'Próximamente en Puebla y Oaxaca',
+        title: '¿Están listas para la nueva aventura?',
+        desc: 'Preparen las maletas, la cámara y el corazón… ¡nos vamos de viaje!'
+      }
+    ];
+
+    let currentIndex = 0;
+    let isAuto = true;
+    let isMuted = false;
+    let timerInterval = null;
+    let elapsedMs = 0;
+
+    const stage = document.getElementById('stage');
+    const ambientBg = document.getElementById('ambient-bg');
+    const topHud = document.getElementById('top-hud');
+    const segmentsContainer = document.getElementById('progress-segments');
+    const eraLabel = document.getElementById('era-label');
+    const captionOverlay = document.getElementById('caption-overlay');
+    const captionText = document.getElementById('caption-text');
+    const captionSub = document.getElementById('caption-sub');
+    const btnMode = document.getElementById('btn-mode');
+    const modeText = document.getElementById('mode-text');
+    const btnMute = document.getElementById('btn-mute');
+    const muteText = document.getElementById('mute-text');
+    const tapLeftBadge = document.getElementById('tap-left-badge');
+    const tapRightBadge = document.getElementById('tap-right-badge');
+
+    const bgmTracks = {
+      past: document.getElementById('bgm-past'),
+      turbulence: document.getElementById('bgm-turbulence'),
+      future: document.getElementById('bgm-future')
+    };
+
+    function buildSegments() {
+      segmentsContainer.style.gridTemplateColumns = `repeat(${SCENES.length}, 1fr)`;
+      segmentsContainer.innerHTML = '';
+      SCENES.forEach((_, idx) => {
+        const seg = document.createElement('div');
+        seg.className = 'segment';
+        seg.innerHTML = `<div class="segment-fill" id="seg-fill-${idx}"></div>`;
+        seg.addEventListener('click', () => goToScene(idx));
+        segmentsContainer.appendChild(seg);
+      });
+    }
+
+    function updateSegments(progressPercent = 0) {
+      SCENES.forEach((_, idx) => {
+        const fill = document.getElementById(`seg-fill-${idx}`);
+        if (!fill) return;
+        if (idx < currentIndex) {
+          fill.style.width = '100%';
+        } else if (idx === currentIndex) {
+          fill.style.width = `${progressPercent}%`;
+        } else {
+          fill.style.width = '0%';
+        }
+      });
+    }
+
+    function syncAudio(trackKey) {
+      Object.entries(bgmTracks).forEach(([key, el]) => {
+        el.muted = isMuted;
+        if (key === trackKey) {
+          el.volume = 0.65;
+          const playPromise = el.play();
+          if (playPromise !== undefined) {
+            playPromise.catch(() => {});
+          }
+        } else {
+          el.pause();
+        }
+      });
+    }
+
+    function clearAutoTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      elapsedMs = 0;
+    }
+
+    function startAutoTimer(durationMs) {
+      clearAutoTimer();
+      if (!isAuto) {
+        updateSegments(100);
+        return;
+      }
+      const tick = 50;
+      timerInterval = setInterval(() => {
+        elapsedMs += tick;
+        const pct = Math.min(100, (elapsedMs / durationMs) * 100);
+        updateSegments(pct);
+        if (elapsedMs >= durationMs) {
+          clearAutoTimer();
+          nextScene();
+        }
+      }, tick);
+    }
+
+    function goToScene(index) {
+      if (index < 0) index = 0;
+      if (index >= SCENES.length) index = SCENES.length - 1;
+
+      currentIndex = index;
+      clearAutoTimer();
+      stopConfetti();
+
+      const scene = SCENES[currentIndex];
+      eraLabel.textContent = scene.era;
+      syncAudio(scene.audio);
+
+      const showHud = scene.type !== 'cover';
+      topHud.style.display = showHud ? 'flex' : 'none';
+
+      stage.className = 'stage';
+      stage.innerHTML = '';
+      captionOverlay.style.display = 'none';
+      captionSub.style.display = 'none';
+
+      if (scene.type === 'cover') {
+        ambientBg.style.backgroundImage = `url('${SCENES[1].src}')`;
+        stage.innerHTML = `
+          <div class="center-card">
+            <span class="hero-kicker">${scene.kicker}</span>
+            <h1 class="hero-title">${scene.title}</h1>
+            <p class="hero-desc" style="margin-bottom:28px;">${scene.desc}</p>
+            <button class="action-btn primary" style="font-size:1.1rem;" onclick="nextScene()">
+              Comenzar el viaje ✨
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (scene.type === 'photo') {
+        ambientBg.style.backgroundImage = `url('${scene.src}')`;
+        const img = document.createElement('img');
+        img.className = 'media-photo';
+        img.src = scene.src;
+        img.alt = scene.text;
+        img.onload = () => img.classList.add('visible');
+        stage.appendChild(img);
+
+        captionText.textContent = scene.text;
+        captionOverlay.style.display = 'flex';
+        startAutoTimer(PHOTO_DURATION_MS);
+        return;
+      }
+
+      if (scene.type === 'turbulence') {
+        stage.classList.add('turbulence-shake');
+        stage.innerHTML = `
+          <div class="warp-vortex"></div>
+          <div class="center-card" style="border-color: #f59e0b;">
+            <span class="hero-kicker" style="color:#fbbf24;">${scene.kicker}</span>
+            <h1 class="hero-title">${scene.title}</h1>
+            <p class="hero-desc">${scene.desc}</p>
+          </div>
+        `;
+        startAutoTimer(8500);
+        return;
+      }
+
+      if (scene.type === 'video_intro') {
+        stage.innerHTML = `
+          <div class="center-card">
+            <span class="hero-kicker">${scene.kicker}</span>
+            <h1 class="hero-title">${scene.title}</h1>
+            <p class="hero-desc" style="font-size:1.35rem; color:#fff;">${scene.desc}</p>
+          </div>
+        `;
+        startAutoTimer(5500);
+        return;
+      }
+
+      if (scene.type === 'video') {
+        syncAudio('none');
+        updateSegments(50);
+
+        const video = document.createElement('video');
+        video.className = 'media-video';
+        video.src = scene.src;
+        video.autoplay = true;
+        video.controls = true;
+        video.playsInline = true;
+        video.muted = isMuted;
+
+        video.addEventListener('timeupdate', () => {
+          if (video.duration) {
+            updateSegments((video.currentTime / video.duration) * 100);
+          }
+        });
+
+        video.addEventListener('ended', () => {
+          nextScene();
+        });
+
+        stage.appendChild(video);
+        video.play().catch(() => {});
+
+        captionSub.textContent = scene.era;
+        captionSub.style.display = 'block';
+        captionText.textContent = scene.text;
+        captionOverlay.style.display = 'flex';
+        return;
+      }
+
+      if (scene.type === 'final') {
+        updateSegments(100);
+        ambientBg.style.backgroundImage = `url('${SCENES[10].src}')`;
+        stage.innerHTML = `
+          <div class="center-card" style="border-color: var(--gold);">
+            <span class="hero-kicker" style="font-size:1rem;">${scene.kicker}</span>
+            <h1 class="hero-title" style="font-size: clamp(2.5rem, 6vw, 4.4rem);">${scene.title}</h1>
+            <p class="hero-desc" style="margin-bottom:28px;">${scene.desc}</p>
+            <button class="action-btn" onclick="goToScene(0)">↺ Volver a ver desde el inicio</button>
+          </div>
+        `;
+        launchConfetti();
+      }
+    }
+
+    function nextScene() {
+      if (currentIndex < SCENES.length - 1) {
+        goToScene(currentIndex + 1);
+      }
+    }
+
+    function prevScene() {
+      if (currentIndex > 0) {
+        goToScene(currentIndex - 1);
+      }
+    }
+
+    function showTapBadge(side) {
+      const el = side === 'left' ? tapLeftBadge : tapRightBadge;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 450);
+    }
+
+    // Modo Auto (10s) vs Manual
+    btnMode.addEventListener('click', (e) => {
+      e.stopPropagation();
+      isAuto = !isAuto;
+      btnMode.classList.toggle('active', isAuto);
+      modeText.textContent = isAuto ? 'Auto (10s)' : 'Manual';
+      const currentScene = SCENES[currentIndex];
+      if (currentScene.type === 'photo' || currentScene.type === 'turbulence' || currentScene.type === 'video_intro') {
+        if (isAuto) startAutoTimer(currentScene.type === 'photo' ? PHOTO_DURATION_MS : 6500);
+        else clearAutoTimer();
+      }
+    });
+
+    // Silenciar / Activar sonido
+    btnMute.addEventListener('click', (e) => {
+      e.stopPropagation();
+      isMuted = !isMuted;
+      btnMute.innerHTML = `${isMuted ? '🔇' : '🔊'} <span class="hide-mobile">${isMuted ? 'Silencio' : 'Sonido'}</span>`;
+      Object.values(bgmTracks).forEach(el => el.muted = isMuted);
+      const activeVideo = stage.querySelector('video');
+      if (activeVideo) activeVideo.muted = isMuted;
+    });
+
+    // Teclado en PC (Flecha derecha / izquierda)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        nextScene();
+      } else if (e.key === 'ArrowLeft') {
+        prevScene();
+      }
+    });
+
+    // Doble tap en izquierda / derecha para celular y pantallas táctiles
+    let lastTapTime = 0;
+    let lastTapSide = null;
+
+    document.addEventListener('touchend', (e) => {
+      // Ignorar si se tocó un botón o la barra superior
+      if (e.target.closest('button') || e.target.closest('.top-hud')) return;
+
+      const touch = e.changedTouches[0];
+      if (!touch) return;
+
+      const now = Date.now();
+      const side = touch.clientX < window.innerWidth / 2 ? 'left' : 'right';
+
+      if (now - lastTapTime < 350 && lastTapSide === side) {
+        e.preventDefault();
+        if (side === 'left') {
+          showTapBadge('left');
+          prevScene();
+        } else {
+          showTapBadge('right');
+          nextScene();
+        }
+        lastTapTime = 0;
+        lastTapSide = null;
+      } else {
+        lastTapTime = now;
+        lastTapSide = side;
+      }
+    }, { passive: false });
+
+    // Efecto de confeti dorado en la pantalla final
+    let confettiAnimId = null;
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#f5c96b', '#ffffff', '#fbbf24', '#38bdf8', '#f472b6'];
+      const pieces = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 10 + 5,
+        h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedY: Math.random() * 2.6 + 1.5,
+        speedX: Math.random() * 1.6 - 0.8,
+        rot: Math.random() * 360
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.rot += 3;
+          if (p.y > canvas.height) p.y = -10;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        confettiAnimId = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    buildSegments();
+    goToScene(0);
+  </script>
+</body>
+</html>
