@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Nuestro Viaje en el Tiempo ✨</title>
+  <title>Viaje en el Tiempo ✨</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
       --gold: #f5c96b;
       --gold-soft: rgba(245, 201, 107, 0.25);
       --bg: #07090f;
-      --glass: rgba(12, 16, 28, 0.72);
+      --glass: rgba(12, 16, 28, 0.78);
       --glass-border: rgba(255, 255, 255, 0.16);
       --text-main: #ffffff;
       --text-muted: #d6dbe8;
@@ -35,20 +35,98 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
       user-select: none;
       touch-action: manipulation;
+      transition: background 0.45s ease;
     }
 
-    /* Fondo ambiental difuminado */
+    body.blackout-final {
+      background: #000000 !important;
+    }
+
+    body.blackout-final #ambient-bg,
+    body.blackout-final .cinema-vignette,
+    body.blackout-final #time-flash,
+    body.blackout-final .stage {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transition: opacity 0.45s ease;
+    }
+
+    /* Fondo ambiental difuminado con respiración cálida */
     #ambient-bg {
       position: fixed;
-      inset: -10%;
-      width: 120%;
-      height: 120%;
+      inset: -12%;
+      width: 124%;
+      height: 124%;
       background-size: cover;
       background-position: center;
-      filter: blur(36px) brightness(0.32) saturate(1.25);
-      transition: background-image 0.9s ease, opacity 0.9s ease;
+      filter: blur(40px) brightness(0.34) saturate(1.32);
+      transition: background-image 1.1s ease, opacity 1s ease;
+      animation: ambientBreath 12s ease-in-out infinite alternate;
       z-index: 0;
       pointer-events: none;
+    }
+
+    @keyframes ambientBreath {
+      0% { transform: scale(1) rotate(0deg); }
+      100% { transform: scale(1.07) rotate(1.2deg); }
+    }
+
+    /* Viñeta cinematográfica global */
+    .cinema-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 7;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at center,
+        transparent 52%,
+        rgba(3, 5, 10, 0.42) 82%,
+        rgba(2, 3, 7, 0.78) 100%
+      );
+    }
+
+    /* Franjas cinematográficas (letterbox) para escenas emotivas */
+    .cinema-bars::before,
+    .cinema-bars::after {
+      content: "";
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: clamp(24px, 6vh, 62px);
+      background: linear-gradient(to bottom, #020307, rgba(2, 3, 7, 0.92));
+      z-index: 18;
+      pointer-events: none;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+
+    .cinema-bars::before {
+      top: 0;
+      transform: translateY(0);
+    }
+
+    .cinema-bars::after {
+      bottom: 0;
+      background: linear-gradient(to top, #020307, rgba(2, 3, 7, 0.92));
+      transform: translateY(0);
+    }
+
+    /* Destello sutil entre transiciones */
+    .time-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 19;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(245, 201, 107, 0.32), rgba(255, 255, 255, 0.08) 55%, transparent 80%);
+    }
+
+    .time-flash.pulse {
+      animation: flashPulse 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes flashPulse {
+      0% { opacity: 0.72; transform: scale(0.96); }
+      100% { opacity: 0; transform: scale(1.08); }
     }
 
     /* Contenedor principal 100% pantalla completa */
@@ -62,23 +140,56 @@
       justify-content: space-between;
     }
 
-    /* Barra superior estilo Stories + Controles */
+    /* Zona superior sensible al hover / toque para contraer o expandir el HUD */
+    .top-hover-zone {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 88px;
+      z-index: 29;
+    }
+
+    /* Barra superior retráctil estilo Stories + Controles */
     .top-hud {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       z-index: 30;
-      padding: max(12px, env(safe-area-inset-top)) 16px 12px;
-      background: linear-gradient(to bottom, rgba(5, 7, 13, 0.85), rgba(5, 7, 13, 0));
+      padding: max(12px, env(safe-area-inset-top)) 16px 14px;
+      background: linear-gradient(to bottom, rgba(5, 7, 13, 0.88), rgba(5, 7, 13, 0));
       display: flex;
       flex-direction: column;
       gap: 10px;
+      transform: translateY(calc(-100% + 14px));
+      opacity: 0.35;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+
+    .top-hud.expanded {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Pequeña pestaña indicadora cuando está contraído */
+    .hud-handle {
+      align-self: center;
+      width: 44px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+      margin-top: 2px;
+      transition: opacity 0.25s ease;
+    }
+
+    .top-hud.expanded .hud-handle {
+      opacity: 0.15;
     }
 
     .progress-segments {
       display: grid;
-      grid-template-columns: repeat(18, 1fr);
+      grid-template-columns: repeat(19, 1fr);
       gap: 4px;
       width: 100%;
     }
@@ -99,11 +210,129 @@
       transition: width 0.1s linear;
     }
 
-    .hud-controls {
+    .hud-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hud-left {
+      position: relative;
+      display: flex;
+      align-items: center;
       gap: 8px;
+    }
+
+    /* Botón engrane superior izquierdo */
+    .gear-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px);
+      color: var(--gold);
+      font-size: 1.05rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.22s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .gear-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: var(--gold);
+      transform: rotate(35deg);
+    }
+
+    .gear-btn.open {
+      background: rgba(245, 201, 107, 0.2);
+      border-color: var(--gold);
+      transform: rotate(60deg);
+    }
+
+    /* Menú desplegable del engrane */
+    .settings-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: 255px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(10, 14, 26, 0.94);
+      border: 1px solid rgba(245, 201, 107, 0.35);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75);
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 40;
+      animation: fadeUp 0.22s ease both;
+    }
+
+    .settings-popover.open {
+      display: flex;
+    }
+
+    .popover-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .popover-toggle {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .popover-toggle.active {
+      background: rgba(245, 201, 107, 0.22);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .seconds-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .seconds-input {
+      width: 64px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 201, 107, 0.4);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--gold);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+
+    .seconds-input:focus {
+      border-color: var(--gold);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .popover-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.12);
     }
 
     .era-pill {
@@ -122,44 +351,6 @@
       color: var(--gold);
     }
 
-    .hud-buttons {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 13px;
-      border-radius: 999px;
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(12px);
-      color: #fff;
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .pill-btn:hover {
-      background: rgba(255, 255, 255, 0.16);
-      border-color: var(--gold);
-    }
-
-    .pill-btn:active {
-      transform: scale(0.95);
-    }
-
-    .pill-btn.active {
-      background: rgba(245, 201, 107, 0.2);
-      border-color: var(--gold);
-      color: var(--gold);
-    }
-
     /* Escenario central */
     .stage {
       position: relative;
@@ -169,22 +360,38 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      transition: opacity 0.45s ease;
     }
 
-    /* Fotografía en pantalla completa sin recortes */
+    /* Fotografía en pantalla completa sin recortes + movimiento Ken Burns suave */
     .media-photo {
       width: 100%;
       height: 100%;
       object-fit: contain;
       opacity: 0;
-      transform: scale(1.03);
-      transition: opacity 0.85s ease, transform 10s ease-out;
+      transform: scale(1.06);
+      filter: contrast(1.04) saturate(1.08);
+      transition: opacity 0.95s ease;
       pointer-events: none;
     }
 
     .media-photo.visible {
       opacity: 1;
-      transform: scale(1);
+      animation: kenBurnsDrift var(--ken-burns-dur, 12s) ease-in-out forwards;
+    }
+
+    .media-photo.visible.alt-pan {
+      animation-name: kenBurnsPanAlt;
+    }
+
+    @keyframes kenBurnsDrift {
+      0% { transform: scale(1.06) translate3d(0, 0, 0); }
+      100% { transform: scale(1) translate3d(0, -1.2%, 0); }
+    }
+
+    @keyframes kenBurnsPanAlt {
+      0% { transform: scale(1.04) translate3d(-1.2%, 0.8%, 0); }
+      100% { transform: scale(1.08) translate3d(1.2%, -0.8%, 0); }
     }
 
     /* Video en pantalla completa */
@@ -193,6 +400,7 @@
       height: 100%;
       object-fit: contain;
       background: #000;
+      filter: contrast(1.03) saturate(1.06);
       z-index: 5;
     }
 
@@ -203,12 +411,12 @@
       left: 0;
       right: 0;
       z-index: 25;
-      padding: 64px 22px max(28px, env(safe-area-inset-bottom));
+      padding: 68px 22px max(30px, env(safe-area-inset-bottom));
       background: linear-gradient(
         to top,
-        rgba(5, 7, 13, 0.96) 0%,
-        rgba(5, 7, 13, 0.82) 55%,
-        rgba(5, 7, 13, 0) 100%
+        rgba(4, 6, 12, 0.97) 0%,
+        rgba(4, 6, 12, 0.82) 56%,
+        rgba(4, 6, 12, 0) 100%
       );
       display: flex;
       flex-direction: column;
@@ -222,25 +430,60 @@
       width: 100%;
     }
 
+    /* Texto base estático una vez completada su animación de entrada */
     .caption-text {
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: clamp(1.75rem, 4vw, 3rem);
+      font-size: clamp(1.8rem, 4.1vw, 3.1rem);
       font-weight: 700;
       line-height: 1.22;
       color: #ffffff;
-      text-shadow: 0 3px 18px rgba(0, 0, 0, 0.95);
-      animation: fadeUp 0.65s ease both;
+      text-shadow: 0 4px 22px rgba(0, 0, 0, 0.95), 0 0 28px rgba(245, 201, 107, 0.14);
+      will-change: transform, opacity, clip-path;
     }
 
-    .caption-sub {
-      font-size: clamp(0.95rem, 1.8vw, 1.15rem);
-      color: var(--gold);
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      margin-bottom: 10px;
+    /* Apertura horizontal limpia (wipe-reveal) en todos los textos de fotos y videos; estático al terminar */
+    .caption-text.anim-wipe-horizontal {
+      animation: modernWipeHorizontal 1.05s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
     }
 
-    /* Botones solo para portada y cierre */
+    @keyframes modernWipeHorizontal {
+      0% {
+        opacity: 0;
+        clip-path: inset(0 100% 0 0);
+        transform: translateX(-14px);
+      }
+      100% {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+        transform: translateX(0);
+      }
+    }
+
+    .caption-accent {
+      width: 54px;
+      height: 2px;
+      margin: 12px auto 0;
+      border-radius: 99px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0;
+    }
+
+    .caption-accent.anim-line {
+      animation: modernLineIn 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.16s 1 forwards;
+    }
+
+    @keyframes modernLineIn {
+      0% {
+        opacity: 0;
+        transform: scaleX(0.25);
+      }
+      100% {
+        opacity: 0.78;
+        transform: scaleX(1);
+      }
+    }
+
+    /* Botones solo para portada */
     .action-btn {
       padding: 14px 32px;
       border-radius: 999px;
@@ -252,7 +495,7 @@
       font-size: 1rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.22s ease;
     }
 
     .action-btn.primary {
@@ -260,12 +503,12 @@
       color: #141006;
       border: none;
       font-weight: 700;
-      box-shadow: 0 8px 24px rgba(245, 201, 107, 0.35);
+      box-shadow: 0 8px 26px rgba(245, 201, 107, 0.38);
     }
 
     .action-btn.primary:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 10px 28px rgba(245, 201, 107, 0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(245, 201, 107, 0.55);
     }
 
     /* Pantalla de Portada y Pantalla de Texto Intermedio */
@@ -274,14 +517,27 @@
       z-index: 15;
       max-width: 820px;
       width: 90%;
+      margin: 0 auto;
       padding: clamp(28px, 5vw, 52px);
       border-radius: 28px;
-      background: rgba(10, 14, 24, 0.78);
+      background: rgba(10, 14, 24, 0.8);
       border: 1px solid rgba(245, 201, 107, 0.35);
       backdrop-filter: blur(20px);
       text-align: center;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75);
-      animation: fadeUp 0.7s ease both;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      animation: cinemaCardIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: all 0.6s ease;
+    }
+
+    @keyframes cinemaCardIn {
+      0% {
+        opacity: 0;
+        transform: translateY(22px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     .hero-kicker {
@@ -311,7 +567,7 @@
       color: var(--text-muted);
     }
 
-    /* Efecto visual de Turbulencia Temporal */
+    /* Efecto visual de Turbulencia Temporal + Remolino absorbente */
     .turbulence-shake {
       animation: shakeHard 0.38s infinite ease-in-out;
     }
@@ -325,7 +581,311 @@
       pointer-events: none;
     }
 
-    /* Destello sutil al hacer doble tap en izquierda o derecha */
+    .whirlpool-bg {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: min(88vw, 520px);
+      height: min(88vw, 520px);
+      margin-left: calc(min(88vw, 520px) / -2);
+      margin-top: calc(min(88vw, 520px) / -2);
+      border-radius: 50%;
+      z-index: 6;
+      background:
+        conic-gradient(
+          from 0deg,
+          transparent 0deg,
+          rgba(245, 201, 107, 0.45) 65deg,
+          rgba(139, 92, 246, 0.65) 150deg,
+          transparent 215deg,
+          rgba(245, 201, 107, 0.35) 290deg,
+          transparent 360deg
+        ),
+        radial-gradient(circle, #03040a 18%, rgba(109, 40, 217, 0.38) 48%, transparent 72%);
+      filter: blur(4px);
+      box-shadow: 0 0 60px rgba(139, 92, 246, 0.55);
+      opacity: 0;
+      transform: scale(0.45) rotate(0deg);
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+    }
+
+    .whirlpool-bg.active {
+      opacity: 0.92;
+      animation: whirlpoolSpin 2.4s linear infinite;
+    }
+
+    .sucked-into-whirlpool {
+      animation: vortexSuction 1.15s cubic-bezier(0.55, 0.05, 0.85, 0.25) forwards !important;
+      pointer-events: none;
+    }
+
+    @keyframes whirlpoolSpin {
+      from { transform: scale(1) rotate(0deg); }
+      to { transform: scale(1.08) rotate(360deg); }
+    }
+
+    @keyframes vortexSuction {
+      0% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+        filter: blur(0px);
+      }
+      55% {
+        opacity: 0.85;
+        transform: scale(0.42) rotate(260deg);
+        filter: blur(2px);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.02) rotate(680deg);
+        filter: blur(8px);
+      }
+    }
+
+    /* Animación Perú -> Agujero de Gusano -> México (GRANDE E HIPERREALISTA) */
+    .wormhole-route {
+      position: relative;
+      z-index: 15;
+      width: 95%;
+      max-width: 960px;
+      height: 250px;
+      margin: 0 auto;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+    }
+
+    .wormhole-route.revealed {
+      display: flex;
+      animation: routeReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes routeReveal {
+      from {
+        opacity: 0;
+        transform: translateY(28px) scale(0.86);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .route-track {
+      position: absolute;
+      left: 112px;
+      right: 112px;
+      top: 50%;
+      height: 4px;
+      border-radius: 99px;
+      background:
+        linear-gradient(90deg, rgba(245, 201, 107, 0.15), rgba(255, 243, 196, 0.92), rgba(168, 85, 247, 0.85), rgba(255, 243, 196, 0.92), rgba(245, 201, 107, 0.15));
+      box-shadow: 0 0 18px rgba(245, 201, 107, 0.55);
+      transform: translateY(-50%);
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .route-track::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.9) 0 14px,
+        transparent 14px 28px
+      );
+      animation: trackFlow 1.2s linear infinite;
+    }
+
+    @keyframes trackFlow {
+      from { transform: translateX(-28px); }
+      to { transform: translateX(28px); }
+    }
+
+    .flag-node {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .flag-badge {
+      position: relative;
+      width: 128px;
+      height: 86px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow:
+        0 18px 38px rgba(0, 0, 0, 0.85),
+        0 0 28px rgba(245, 201, 107, 0.24),
+        0 0 0 2px rgba(255, 255, 255, 0.36),
+        inset 0 2px 6px rgba(255, 255, 255, 0.45),
+        inset 0 -8px 18px rgba(0, 0, 0, 0.48);
+      background: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: left center;
+      animation: flagWave 2.8s ease-in-out infinite;
+    }
+
+    .flag-badge::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(
+          115deg,
+          rgba(255, 255, 255, 0.34) 0%,
+          rgba(255, 255, 255, 0.08) 28%,
+          rgba(0, 0, 0, 0.26) 52%,
+          rgba(255, 255, 255, 0.18) 74%,
+          rgba(0, 0, 0, 0.38) 100%
+        );
+      mix-blend-mode: overlay;
+    }
+
+    .flag-badge::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 32% 25%, rgba(255, 255, 255, 0.28), transparent 65%);
+    }
+
+    @keyframes flagWave {
+      0%, 100% {
+        transform: perspective(500px) rotateY(-4deg) skewY(-1.5deg);
+      }
+      50% {
+        transform: perspective(500px) rotateY(5deg) skewY(1.8deg);
+      }
+    }
+
+    .flag-label {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fff6dc;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9), 0 0 18px rgba(245, 201, 107, 0.35);
+    }
+
+    .wormhole-portal {
+      position: relative;
+      z-index: 2;
+      width: 176px;
+      height: 176px;
+      border-radius: 50%;
+      background:
+        conic-gradient(
+          from 0deg,
+          rgba(245, 201, 107, 0.1),
+          rgba(255, 224, 130, 0.95),
+          rgba(168, 85, 247, 0.95),
+          rgba(56, 189, 248, 0.75),
+          rgba(245, 201, 107, 0.95),
+          rgba(245, 201, 107, 0.1)
+        );
+      box-shadow:
+        0 0 58px rgba(139, 92, 246, 0.92),
+        0 0 95px rgba(245, 201, 107, 0.42),
+        inset 0 0 38px #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spinPortal 2.4s linear infinite;
+    }
+
+    .wormhole-portal::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      border: 3.5px dashed rgba(255, 244, 196, 0.95);
+      box-shadow: 0 0 24px rgba(245, 201, 107, 0.65);
+      animation: spinPortalReverse 1.5s linear infinite;
+    }
+
+    .wormhole-portal::after {
+      content: "";
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #1e1038, #020308 75%);
+      box-shadow: 0 0 28px #a855f7, inset 0 0 18px #000;
+    }
+
+    .wormhole-plane {
+      position: absolute;
+      top: 50%;
+      left: 14%;
+      z-index: 4;
+      width: 92px;
+      height: 92px;
+      filter:
+        drop-shadow(0 8px 20px rgba(0, 0, 0, 0.85))
+        drop-shadow(0 0 22px rgba(245, 201, 107, 0.95));
+      pointer-events: none;
+    }
+
+    .wormhole-route.revealed .wormhole-plane {
+      animation: planeWormholeFlight 4.6s infinite cubic-bezier(0.45, 0.05, 0.55, 0.95);
+    }
+
+    @keyframes spinPortal {
+      from { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.07); }
+      to { transform: rotate(360deg) scale(1); }
+    }
+
+    @keyframes spinPortalReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes planeWormholeFlight {
+      0% {
+        left: 13%;
+        transform: translate(-50%, -50%) scale(1.08) rotate(-8deg);
+        opacity: 0;
+      }
+      12% {
+        left: 18%;
+        transform: translate(-50%, -50%) scale(1.24) rotate(0deg);
+        opacity: 1;
+      }
+      44% {
+        left: 48.5%;
+        transform: translate(-50%, -50%) scale(0.34) rotate(360deg);
+        opacity: 0.25;
+      }
+      54% {
+        left: 51.5%;
+        transform: translate(-50%, -50%) scale(0.34) rotate(540deg);
+        opacity: 0.25;
+      }
+      85% {
+        left: 82%;
+        transform: translate(-50%, -50%) scale(1.26) rotate(720deg);
+        opacity: 1;
+      }
+      100% {
+        left: 87%;
+        transform: translate(-50%, -50%) scale(1.06) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    /* Destello sutil al hacer doble tap / doble clic */
     .tap-feedback {
       position: fixed;
       top: 50%;
@@ -345,19 +905,31 @@
 
     .tap-feedback.left { left: 20px; }
     .tap-feedback.right { right: 20px; }
+    .tap-feedback.center {
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
     .tap-feedback.show {
       opacity: 1;
       transform: translateY(-50%) scale(1.05);
     }
+    .tap-feedback.center.show {
+      transform: translate(-50%, -50%) scale(1.05);
+    }
 
-    /* Confeti final */
-    #confetti-canvas {
+    /* Canvas del avión acrobático y chispas emotivas */
+    #plane-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 40;
+      z-index: 12;
+      transition: opacity 0.4s ease;
+    }
+
+    body.blackout-final #plane-canvas {
+      opacity: 0;
     }
 
     @keyframes fadeUp {
@@ -381,11 +953,36 @@
 
     @media (max-width: 640px) {
       .caption-text {
-        font-size: 1.65rem;
+        font-size: 1.7rem;
         line-height: 1.25;
       }
-      .pill-btn span.hide-mobile {
-        display: none;
+      .wormhole-route {
+        height: 185px;
+        padding: 0 10px;
+      }
+      .route-track {
+        left: 68px;
+        right: 68px;
+      }
+      .flag-badge {
+        width: 82px;
+        height: 56px;
+        border-radius: 12px;
+      }
+      .flag-label {
+        font-size: 0.85rem;
+      }
+      .wormhole-portal {
+        width: 118px;
+        height: 118px;
+      }
+      .wormhole-portal::after {
+        width: 44px;
+        height: 44px;
+      }
+      .wormhole-plane {
+        width: 62px;
+        height: 62px;
       }
     }
   </style>
@@ -393,133 +990,162 @@
 <body>
 
   <div id="ambient-bg"></div>
-  <canvas id="confetti-canvas"></canvas>
+  <div class="cinema-vignette"></div>
+  <div id="time-flash" class="time-flash"></div>
+  <canvas id="plane-canvas"></canvas>
 
-  <!-- Indicador visual sutil al hacer doble tap en móvil -->
+  <!-- Indicadores visuales sutiles -->
   <div id="tap-left-badge" class="tap-feedback left">« Anterior</div>
   <div id="tap-right-badge" class="tap-feedback right">Siguiente »</div>
+  <div id="fs-badge" class="tap-feedback center">⛶ Pantalla Completa</div>
 
-  <!-- Audios ambientales -->
-  <video id="bgm-past" src="https://res.cloudinary.com/dkc3irbdr/video/upload/v1795735724/Pasado_rthgy1.mp4" loop playsinline preload="auto" style="display:none"></video>
-  <video id="bgm-turbulence" src="https://res.cloudinary.com/dkc3irbdr/video/upload/v1795735725/Turbulencia_g16spw.mp4" loop playsinline preload="auto" style="display:none"></video>
-  <video id="bgm-future" src="https://res.cloudinary.com/dkc3irbdr/video/upload/v1795735725/Continuar_cmi4n2.mp4" loop playsinline preload="auto" style="display:none"></video>
+  <!-- 5 pistas de fondo en bucle continuo según el orden indicado -->
+  <video id="bgm-intro-past" src="https://res.cloudinary.com/dkc3irbdr/video/upload/v1796544704/intro_hs66uq.mp4" loop playsinline preload="auto" style="display:none"></video>
+  <video id="bgm-anomaly" src="https://res.cloudinary.com/dkc3irbdr/video/upload/v1796521644/Anomalia_necrlj.mp4" loop playsinline preload="auto" style="display:none"></video>
+  <video id="bgm-future" src="https://res.cloudinary.com/dkc3irbdr/video/upload/v1796521644/futuro_uux5mf.mp4" loop playsinline preload="auto" style="display:none"></video>
+  <video id="bgm-next-stop" src="https://res.cloudinary.com/dkc3irbdr/video/upload/v1796544703/Tono_de_llamada_yxmufk.mp4" loop playsinline preload="auto" style="display:none"></video>
+  <video id="bgm-closing" src="https://res.cloudinary.com/dkc3irbdr/video/upload/v1796521645/Cierre_fbncak.mp4" loop playsinline preload="auto" style="display:none"></video>
 
   <div id="app">
-    <!-- Barra superior -->
+    <!-- Zona superior sensible al hover / toque -->
+    <div class="top-hover-zone" id="top-hover-zone" style="display:none;"></div>
+
+    <!-- Barra superior retráctil -->
     <header class="top-hud" id="top-hud" style="display:none;">
       <div class="progress-segments" id="progress-segments"></div>
-      <div class="hud-controls">
-        <div class="era-pill" id="era-label">Recuerdos</div>
-        <div class="hud-buttons">
-          <button class="pill-btn active" id="btn-mode" title="Cambiar entre Automático (10s) y Manual">
-            ⏱️ <span id="mode-text">Auto (10s)</span>
+      <div class="hud-row">
+        <div class="hud-left">
+          <button class="gear-btn" id="btn-gear" title="Configuración de reproducción y sonido" aria-label="Configuración">
+            ⚙️
           </button>
-          <button class="pill-btn" id="btn-mute" title="Silenciar o activar música">
-            🔊 <span class="hide-mobile" id="mute-text">Sonido</span>
-          </button>
+          <div class="era-pill" id="era-label">Recuerdos</div>
+
+          <!-- Menú desplegable de configuración -->
+          <div class="settings-popover" id="settings-popover">
+            <div class="popover-item">
+              <span>Avance</span>
+              <button class="popover-toggle active" id="btn-mode">Auto</button>
+            </div>
+            <div class="popover-item">
+              <span>Segundos / slide</span>
+              <div class="seconds-input-wrap">
+                <input type="number" id="input-seconds" class="seconds-input" min="1" max="120" value="10" />
+                <span>s</span>
+              </div>
+            </div>
+            <div class="popover-divider"></div>
+            <div class="popover-item">
+              <span>Sonido</span>
+              <button class="popover-toggle active" id="btn-mute">🔊 Activo</button>
+            </div>
+          </div>
         </div>
       </div>
+      <div class="hud-handle"></div>
     </header>
 
     <!-- Escenario principal -->
     <main class="stage" id="stage"></main>
 
-    <!-- Textos grandes abajo (sin botones de anterior/siguiente) -->
+    <!-- Textos grandes abajo (exclusivo para fotos y videos) -->
     <footer class="caption-overlay" id="caption-overlay" style="display:none;">
       <div class="caption-box">
-        <div class="caption-sub" id="caption-sub" style="display:none;"></div>
         <h2 class="caption-text" id="caption-text"></h2>
+        <div class="caption-accent" id="caption-accent"></div>
       </div>
     </footer>
   </div>
 
   <script>
-    const PHOTO_DURATION_MS = 10000; // 10 segundos por foto en modo automático
+    const INTRO_DURATION_MS = 5500;
+    let slideSeconds = 10;
+
+    function getSlideDurationMs() {
+      return Math.max(1, slideSeconds) * 1000;
+    }
 
     const SCENES = [
-      // 0: Portada inicial
       {
         type: 'cover',
         era: 'Inicio',
-        audio: 'none',
-        kicker: 'Una sorpresa muy especial para ustedes',
-        title: 'Nuestro Viaje en el Tiempo',
-        desc: 'Antes de mirar hacia adelante, hagamos una pausa para recordar los momentos que nos trajeron hasta aquí…'
+        audio: 'intro_past',
+        kicker: '',
+        title: 'Viaje en el Tiempo',
+        desc: 'Disfrutemos de un paseo a través de nuestros recuerdos'
       },
-      // 1: Foto pasado 1
       {
         type: 'photo',
-        era: 'Capítulo I · Ayer',
-        audio: 'past',
+        era: 'Capítulo I · Recordar es Vivir',
+        audio: 'intro_past',
         src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1795733454/IMG_20250501_121242265_lp3bcw.jpg',
-        text: '¿Ya pasó tiempo de aquella primera gran sorpresa, verdad?'
+        text: '¿Ya pasó tiempo de nuestro primer viaje juntos, verdad?'
       },
-      // 2: Foto pasado 2
       {
         type: 'photo',
-        era: 'Capítulo I · Ayer',
-        audio: 'past',
+        era: 'Capítulo I · Recordar es Vivir',
+        audio: 'intro_past',
         src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1795733454/IMG_20250502_175057034_t2nehc.jpg',
         text: 'En ese viaje demostraron su valentía y vencieron sus miedos.'
       },
-      // 3: Foto pasado 3
       {
         type: 'photo',
-        era: 'Capítulo I · Ayer',
-        audio: 'past',
-        src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1795733453/IMG_20250511_121339451_HDR_rhsao1.jpg',
+        era: 'Capítulo I · Recordar es Vivir',
+        audio: 'intro_past',
+        src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1796518750/WhatsApp_Image_2026-12-05_at_6.42.16_PM_uvcw9g.jpg',
         text: 'Juntas conquistaron una de las maravillas del mundo moderno.'
       },
-      // 4: Foto pasado 4
       {
         type: 'photo',
-        era: 'Capítulo I · Ayer',
-        audio: 'past',
-        src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1795733453/IMG_20250514_215102687_dvl0gd.jpg',
-        text: 'Hasta sobrevivieron a un temblor… ¡pero las risas nunca faltaron!'
+        era: 'Capítulo I · Recordar es Vivir',
+        audio: 'intro_past',
+        src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1796518752/WhatsApp_Image_2026-12-05_at_6.37.31_PM_mhwszd.jpg',
+        text: 'Conocieron otras culturas, tradiciones y gastronomías.'
       },
-      // 5: Foto pasado 5
       {
         type: 'photo',
-        era: 'Capítulo I · Ayer',
-        audio: 'past',
-        src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1795733454/IMG_20250504_170600449_hruzcr.jpg',
-        text: 'Y celebraron un logro personal inolvidable para sus vidas.'
+        era: 'Capítulo I · Recordar es Vivir',
+        audio: 'intro_past',
+        src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1796518751/WhatsApp_Image_2026-12-05_at_6.47.27_PM_bhhwsg.jpg',
+        text: 'Hasta sobrevivieron a un temblor… ¡pero las risas nunca faltaron!',
+        cinematic: true
       },
-      // 6: Turbulencia temporal
+      {
+        type: 'photo',
+        era: 'Capítulo I · Recordar es Vivir',
+        audio: 'intro_past',
+        src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1796518749/dad4be13-fcf4-4c2b-970f-a2e2904bfa96_vei4vx.jpg',
+        text: 'Incluso celebraron un logro personal inolvidable para sus vidas.',
+        cinematic: true
+      },
       {
         type: 'turbulence',
         era: '⚠️ Anomalía Temporal',
-        audio: 'turbulence',
+        audio: 'anomaly',
         kicker: '¡Sujétense fuerte!',
         title: '¿Qué está pasando? ¿No sienten una turbulencia?',
-        desc: 'Esperen… esos aromas, esos sabores… ¿dónde estamos? Fue solo un susto… sigamos.'
+        desc: ''
       },
-      // 7: Foto futuro 1
       {
         type: 'photo',
         era: 'Capítulo II · ¿Dónde es esto?',
         audio: 'future',
         src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1795730979/Lindo_Cuetzalan_hki00z.jpg',
-        text: 'Ese día terminamos cansadas, ¿verdad?… Esperen, ¿cuándo fuimos ahí?'
+        text: 'Esperen... ¡¡¿ahora donde estamos?!!'
       },
-      // 8: Foto futuro 2
       {
         type: 'photo',
         era: 'Capítulo II · ¿Dónde es esto?',
         audio: 'future',
         src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1795730979/Cuetzalan_Escaleras_maunph.jpg',
-        text: 'Un pequeño inconveniente en el camino, pero ¡qué espectáculo nos regaló la naturaleza!'
+        text: 'Ese día nos llovió un poco, pero...¡qué espectáculo nos regaló la naturaleza!'
       },
-      // 9: Foto futuro 3
       {
         type: 'photo',
         era: 'Capítulo II · ¿Dónde es esto?',
         audio: 'future',
         src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1795730981/Cuetzalan_lnxs4x.jpg',
-        text: 'Esperen un momento… ¿qué…?'
+        text: 'Esperen un momento… ¿qué?'
       },
-      // 10: Foto futuro 4
       {
         type: 'photo',
         era: 'Capítulo II · ¿Dónde es esto?',
@@ -527,91 +1153,176 @@
         src: 'https://res.cloudinary.com/dkc3irbdr/image/upload/v1795730981/Oaxaca_qpwhld.jpg',
         text: '¿Dónde estamos? ¿Lo recuerdan?'
       },
-      // 11: Intro Video 1 + Video 1 (Oaxaca)
       {
         type: 'video_intro',
-        era: 'Destino 1 · Oaxaca',
-        audio: 'future',
-        kicker: 'Una breve pausa… ¡ah, ya recordé!',
-        title: 'Viajamos al futuro…',
-        desc: '¿Se les antoja una… tlayudita?'
+        era: 'Capítulo III · Destinos',
+        audio: 'next_stop',
+        kicker: '',
+        title: '¡Claro, fue de nuestro viaje al futuro!',
+        desc: '',
+        cinematic: true
       },
       {
         type: 'video',
-        era: 'Destino 1 · Oaxaca',
-        audio: 'none',
+        era: 'Capítulo III · Destinos',
+        audio: 'next_stop',
+        src: 'https://res.cloudinary.com/dkc3irbdr/video/upload/v1796534439/Llamada_Vacaciones_lect3f.mp4',
+        text: ''
+      },
+      {
+        type: 'video_intro',
+        era: 'Capítulo III · Destinos',
+        audio: 'next_stop',
+        kicker: 'Siguiente parada',
+        title: 'Un recorrido para descubrir los sabores y paisajes de nuestro lindo México',
+        desc: ''
+      },
+      {
+        type: 'video',
+        era: 'Capítulo III · Destinos',
+        audio: 'next_stop',
         src: 'https://res.cloudinary.com/dkc3irbdr/video/upload/v1795733023/Oaxaca_emotivo_2_qpfoyy.mp4',
         text: '¿Se les antoja una… tlayudita?'
       },
-      // 12: Intro Video 2 + Video 2 (Atlixco)
-      {
-        type: 'video_intro',
-        era: 'Destino 2 · Atlixco, Puebla',
-        audio: 'none',
-        kicker: 'Siguiente parada',
-        title: 'Un recorrido floral para descubrir los sabores de México',
-        desc: '¿Qué tal un rico y delicioso… ¡Mole Poblano en Atlixco?!'
-      },
       {
         type: 'video',
-        era: 'Destino 2 · Atlixco, Puebla',
-        audio: 'none',
+        era: 'Capítulo III · Destinos',
+        audio: 'next_stop',
         src: 'https://res.cloudinary.com/dkc3irbdr/video/upload/v1795733023/Atlixco_wiqu6y.mp4',
-        text: '¡Un rico y delicioso Mole Poblano en Atlixco!'
-      },
-      // 13: Intro Video 3 + Video 3 (Cuetzalan)
-      {
-        type: 'video_intro',
-        era: 'Destino 3 · Cuetzalan, Puebla',
-        audio: 'none',
-        kicker: 'Y para cerrar con broche de oro…',
-        title: 'No puede existir un viaje sin…',
-        desc: '¡Cafeeeeeé en la densa niebla de Cuetzalan!'
+        text: '¿O qué tal un delicioso Mole en Atlixco, Puebla?'
       },
       {
         type: 'video',
-        era: 'Destino 3 · Cuetzalan, Puebla',
-        audio: 'none',
+        era: 'Capítulo III · Destinos',
+        audio: 'next_stop',
         src: 'https://res.cloudinary.com/dkc3irbdr/video/upload/v1795733025/Cuetzalan_zref7j.mp4',
-        text: '¡Cafeeeeeé en la densa niebla de Cuetzalan!'
+        text: '¡Uff no podría faltar un café calientito en la densa niebla de Cuetzalan, Puebla!'
       },
-      // 14: Gran Final
       {
         type: 'final',
         era: '¡Sorpresa Revelada!',
-        audio: 'future',
-        kicker: 'Próximamente en Puebla y Oaxaca',
+        audio: 'closing',
+        kicker: 'Próximamente en Oaxaca y Puebla',
         title: '¿Están listas para la nueva aventura?',
-        desc: 'Preparen las maletas, la cámara y el corazón… ¡nos vamos de viaje!'
+        desc: 'Preparen las maletas, la cámara y el corazón… ¡nos vamos de viaje!',
+        cinematic: true
       }
     ];
 
     let currentIndex = 0;
+    let turbulenceSubStep = 0;
     let isAuto = true;
     let isMuted = false;
     let timerInterval = null;
+    let turbulenceTimeouts = [];
     let elapsedMs = 0;
+    let currentAudioKey = null;
+    let hudCollapseTimeout = null;
 
     const stage = document.getElementById('stage');
     const ambientBg = document.getElementById('ambient-bg');
+    const timeFlash = document.getElementById('time-flash');
+    const topHoverZone = document.getElementById('top-hover-zone');
     const topHud = document.getElementById('top-hud');
     const segmentsContainer = document.getElementById('progress-segments');
     const eraLabel = document.getElementById('era-label');
+    const btnGear = document.getElementById('btn-gear');
+    const settingsPopover = document.getElementById('settings-popover');
+    const btnMode = document.getElementById('btn-mode');
+    const inputSeconds = document.getElementById('input-seconds');
+    const btnMute = document.getElementById('btn-mute');
     const captionOverlay = document.getElementById('caption-overlay');
     const captionText = document.getElementById('caption-text');
-    const captionSub = document.getElementById('caption-sub');
-    const btnMode = document.getElementById('btn-mode');
-    const modeText = document.getElementById('mode-text');
-    const btnMute = document.getElementById('btn-mute');
-    const muteText = document.getElementById('mute-text');
+    const captionAccent = document.getElementById('caption-accent');
     const tapLeftBadge = document.getElementById('tap-left-badge');
     const tapRightBadge = document.getElementById('tap-right-badge');
+    const fsBadge = document.getElementById('fs-badge');
 
     const bgmTracks = {
-      past: document.getElementById('bgm-past'),
-      turbulence: document.getElementById('bgm-turbulence'),
-      future: document.getElementById('bgm-future')
+      intro_past: document.getElementById('bgm-intro-past'),
+      anomaly: document.getElementById('bgm-anomaly'),
+      future: document.getElementById('bgm-future'),
+      next_stop: document.getElementById('bgm-next-stop'),
+      closing: document.getElementById('bgm-closing')
     };
+
+    Object.values(bgmTracks).forEach(el => {
+      el.loop = true;
+      el.addEventListener('ended', () => {
+        el.currentTime = 0;
+        el.play().catch(() => {});
+      });
+    });
+
+    /* Apertura horizontal limpia en todos los textos de fotos y videos; queda estático al terminar */
+    function showMediaCaption(text) {
+      captionOverlay.style.display = 'none';
+      captionText.className = 'caption-text';
+      captionAccent.className = 'caption-accent';
+
+      if (!text) return;
+
+      captionText.textContent = text;
+      captionOverlay.style.display = 'flex';
+
+      void captionText.offsetWidth;
+      void captionAccent.offsetWidth;
+
+      captionText.classList.add('anim-wipe-horizontal');
+      captionAccent.classList.add('anim-line');
+    }
+
+    function triggerTimeFlash() {
+      timeFlash.classList.remove('pulse');
+      void timeFlash.offsetWidth;
+      timeFlash.classList.add('pulse');
+    }
+
+    function expandHud(autoCollapseMs = 0) {
+      topHud.classList.add('expanded');
+      if (hudCollapseTimeout) clearTimeout(hudCollapseTimeout);
+      if (autoCollapseMs > 0 && !settingsPopover.classList.contains('open')) {
+        hudCollapseTimeout = setTimeout(() => {
+          if (!settingsPopover.classList.contains('open')) {
+            topHud.classList.remove('expanded');
+          }
+        }, autoCollapseMs);
+      }
+    }
+
+    function collapseHudIfIdle() {
+      if (!settingsPopover.classList.contains('open')) {
+        topHud.classList.remove('expanded');
+      }
+    }
+
+    topHoverZone.addEventListener('mouseenter', () => expandHud(0));
+    topHud.addEventListener('mouseenter', () => expandHud(0));
+    topHud.addEventListener('mouseleave', () => {
+      if (!settingsPopover.classList.contains('open')) {
+        hudCollapseTimeout = setTimeout(collapseHudIfIdle, 250);
+      }
+    });
+
+    topHoverZone.addEventListener('touchstart', () => expandHud(3500), { passive: true });
+
+    btnGear.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !settingsPopover.classList.contains('open');
+      settingsPopover.classList.toggle('open', willOpen);
+      btnGear.classList.toggle('open', willOpen);
+      if (willOpen) expandHud(0);
+    });
+
+    settingsPopover.addEventListener('click', (e) => e.stopPropagation());
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.hud-left')) {
+        settingsPopover.classList.remove('open');
+        btnGear.classList.remove('open');
+        collapseHudIfIdle();
+      }
+    });
 
     function buildSegments() {
       segmentsContainer.style.gridTemplateColumns = `repeat(${SCENES.length}, 1fr)`;
@@ -643,26 +1354,46 @@
       Object.entries(bgmTracks).forEach(([key, el]) => {
         el.muted = isMuted;
         if (key === trackKey) {
-          el.volume = 0.65;
+          el.volume = 0.7;
+          if (currentAudioKey !== trackKey) {
+            el.currentTime = 0;
+          }
           const playPromise = el.play();
           if (playPromise !== undefined) {
             playPromise.catch(() => {});
           }
         } else {
           el.pause();
+          el.currentTime = 0;
         }
       });
+      currentAudioKey = trackKey;
     }
+
+    function unlockInitialAudio() {
+      const scene = SCENES[currentIndex];
+      if (scene && scene.audio) {
+        const track = bgmTracks[scene.audio];
+        if (track && track.paused) {
+          track.muted = isMuted;
+          track.volume = 0.7;
+          track.play().catch(() => {});
+        }
+      }
+    }
+    document.addEventListener('pointerdown', unlockInitialAudio);
 
     function clearAutoTimer() {
       if (timerInterval) {
         clearInterval(timerInterval);
         timerInterval = null;
       }
+      turbulenceTimeouts.forEach(id => clearTimeout(id));
+      turbulenceTimeouts = [];
       elapsedMs = 0;
     }
 
-    function startAutoTimer(durationMs) {
+    function startAutoTimer(durationMs, onComplete = nextScene) {
       clearAutoTimer();
       if (!isAuto) {
         updateSegments(100);
@@ -675,36 +1406,86 @@
         updateSegments(pct);
         if (elapsedMs >= durationMs) {
           clearAutoTimer();
-          nextScene();
+          onComplete();
         }
       }, tick);
+    }
+
+    function restartCurrentSceneTimer() {
+      const currentScene = SCENES[currentIndex];
+      if (!currentScene) return;
+      if (currentScene.type === 'photo') {
+        startAutoTimer(getSlideDurationMs());
+      } else if (currentScene.type === 'turbulence') {
+        const onDone = turbulenceSubStep === 0 ? triggerTurbulenceAbsorption : nextScene;
+        startAutoTimer(getSlideDurationMs(), onDone);
+      } else if (currentScene.type === 'video_intro') {
+        startAutoTimer(INTRO_DURATION_MS);
+      }
+    }
+
+    function triggerTurbulenceAbsorption() {
+      if (turbulenceSubStep === 1) return;
+      turbulenceSubStep = 1;
+      clearAutoTimer();
+      triggerTimeFlash();
+
+      const whirlpool = document.getElementById('whirlpool-bg');
+      const textCard = document.getElementById('turbulence-text-card');
+      const routeEl = document.getElementById('wormhole-route');
+
+      if (whirlpool) whirlpool.classList.add('active');
+      if (textCard) textCard.classList.add('sucked-into-whirlpool');
+
+      const t = setTimeout(() => {
+        if (textCard) textCard.style.display = 'none';
+        if (whirlpool) whirlpool.classList.remove('active');
+        if (routeEl) routeEl.classList.add('revealed');
+
+        startAutoTimer(getSlideDurationMs(), nextScene);
+      }, 1150);
+
+      turbulenceTimeouts.push(t);
     }
 
     function goToScene(index) {
       if (index < 0) index = 0;
       if (index >= SCENES.length) index = SCENES.length - 1;
 
+      const prevIdx = currentIndex;
       currentIndex = index;
+      turbulenceSubStep = 0;
       clearAutoTimer();
-      stopConfetti();
+      stopAcrobaticPlane();
+      document.body.classList.remove('blackout-final');
 
       const scene = SCENES[currentIndex];
+      if (prevIdx !== currentIndex) {
+        triggerTimeFlash();
+      }
+
       eraLabel.textContent = scene.era;
       syncAudio(scene.audio);
 
       const showHud = scene.type !== 'cover';
+      topHoverZone.style.display = showHud ? 'block' : 'none';
       topHud.style.display = showHud ? 'flex' : 'none';
+      settingsPopover.classList.remove('open');
+      btnGear.classList.remove('open');
+      topHud.classList.remove('expanded');
 
       stage.className = 'stage';
+      if (scene.cinematic) {
+        stage.classList.add('cinema-bars');
+      }
       stage.innerHTML = '';
       captionOverlay.style.display = 'none';
-      captionSub.style.display = 'none';
 
       if (scene.type === 'cover') {
         ambientBg.style.backgroundImage = `url('${SCENES[1].src}')`;
         stage.innerHTML = `
           <div class="center-card">
-            <span class="hero-kicker">${scene.kicker}</span>
+            ${scene.kicker ? `<span class="hero-kicker">${scene.kicker}</span>` : ''}
             <h1 class="hero-title">${scene.title}</h1>
             <p class="hero-desc" style="margin-bottom:28px;">${scene.desc}</p>
             <button class="action-btn primary" style="font-size:1.1rem;" onclick="nextScene()">
@@ -719,14 +1500,15 @@
         ambientBg.style.backgroundImage = `url('${scene.src}')`;
         const img = document.createElement('img');
         img.className = 'media-photo';
+        if (currentIndex % 2 === 0) img.classList.add('alt-pan');
+        img.style.setProperty('--ken-burns-dur', `${Math.max(8, slideSeconds + 2)}s`);
         img.src = scene.src;
         img.alt = scene.text;
         img.onload = () => img.classList.add('visible');
         stage.appendChild(img);
 
-        captionText.textContent = scene.text;
-        captionOverlay.style.display = 'flex';
-        startAutoTimer(PHOTO_DURATION_MS);
+        showMediaCaption(scene.text);
+        startAutoTimer(getSlideDurationMs());
         return;
       }
 
@@ -734,30 +1516,164 @@
         stage.classList.add('turbulence-shake');
         stage.innerHTML = `
           <div class="warp-vortex"></div>
-          <div class="center-card" style="border-color: #f59e0b;">
+          <div id="whirlpool-bg" class="whirlpool-bg"></div>
+
+          <div id="turbulence-text-card" class="center-card" style="border-color: #f59e0b;">
             <span class="hero-kicker" style="color:#fbbf24;">${scene.kicker}</span>
-            <h1 class="hero-title">${scene.title}</h1>
-            <p class="hero-desc">${scene.desc}</p>
+            <h1 class="hero-title" style="margin-bottom:0;">${scene.title}</h1>
+          </div>
+
+          <div id="wormhole-route" class="wormhole-route" aria-label="Avión viajando de Perú a México por un agujero de gusano">
+            <div class="route-track"></div>
+
+            <div class="flag-node">
+              <div class="flag-badge">
+                <svg viewBox="0 0 300 200" width="100%" height="100%" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="peruRed" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#ef233c"/>
+                      <stop offset="55%" stop-color="#c91024"/>
+                      <stop offset="100%" stop-color="#850513"/>
+                    </linearGradient>
+                    <linearGradient id="peruWhite" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#ffffff"/>
+                      <stop offset="65%" stop-color="#eef2f7"/>
+                      <stop offset="100%" stop-color="#cbd5e1"/>
+                    </linearGradient>
+                  </defs>
+                  <rect width="100" height="200" x="0" fill="url(#peruRed)"/>
+                  <rect width="100" height="200" x="100" fill="url(#peruWhite)"/>
+                  <rect width="100" height="200" x="200" fill="url(#peruRed)"/>
+                </svg>
+              </div>
+              <span class="flag-label">Perú</span>
+            </div>
+
+            <div class="wormhole-portal"></div>
+
+            <svg class="wormhole-plane" viewBox="0 0 64 64" fill="none">
+              <defs>
+                <linearGradient id="wormFuselage" x1="12" y1="26" x2="54" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#cbd5e1"/>
+                  <stop offset="45%" stop-color="#ffffff"/>
+                  <stop offset="100%" stop-color="#f5c96b"/>
+                </linearGradient>
+                <linearGradient id="wormWing" x1="18" y1="6" x2="36" y2="58" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fff4cc"/>
+                  <stop offset="45%" stop-color="#f5c96b"/>
+                  <stop offset="100%" stop-color="#b47412"/>
+                </linearGradient>
+              </defs>
+              <path d="M58 32L44 27L22 7L16 9L27 29L13 29L8 19L4 20L8 32L4 44L8 45L13 35L27 35L16 55L22 57L44 37L58 32Z" fill="url(#wormWing)" stroke="#fff8db" stroke-width="1.2"/>
+              <path d="M59 32C51 28.5 34 27.5 14 29.5L11 32L14 34.5C34 36.5 51 35.5 59 32Z" fill="url(#wormFuselage)" stroke="#f5c96b" stroke-width="1"/>
+              <ellipse cx="42" cy="32" rx="5.5" ry="2.2" fill="#0f2942"/>
+              <ellipse cx="43.5" cy="31.2" rx="2.3" ry="0.8" fill="#bae6fd"/>
+              <circle cx="19" cy="9.5" r="1.6" fill="#ff5252"/>
+              <circle cx="19" cy="54.5" r="1.6" fill="#4ade80"/>
+            </svg>
+
+            <div class="flag-node">
+              <div class="flag-badge">
+                <svg viewBox="0 0 300 200" width="100%" height="100%" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="mexGreen" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#168f5c"/>
+                      <stop offset="55%" stop-color="#006847"/>
+                      <stop offset="100%" stop-color="#003d29"/>
+                    </linearGradient>
+                    <linearGradient id="mexWhite" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#ffffff"/>
+                      <stop offset="70%" stop-color="#f1f5f9"/>
+                      <stop offset="100%" stop-color="#cbd5e1"/>
+                    </linearGradient>
+                    <linearGradient id="mexRed" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#ef233c"/>
+                      <stop offset="55%" stop-color="#ce1126"/>
+                      <stop offset="100%" stop-color="#870614"/>
+                    </linearGradient>
+                  </defs>
+                  <rect width="100" height="200" x="0" fill="url(#mexGreen)"/>
+                  <rect width="100" height="200" x="100" fill="url(#mexWhite)"/>
+                  <rect width="100" height="200" x="200" fill="url(#mexRed)"/>
+
+                  <!-- Escudo Nacional de México estilizado -->
+                  <g transform="translate(150, 100)">
+                    <!-- Agua (Lago de Texcoco) -->
+                    <path d="M-22 25 Q-11 21 0 25 Q11 29 22 25 L22 33 L-22 33 Z" fill="#1d6fa5" stroke="#0c4a6e" stroke-width="1"/>
+                    <path d="M-16 28 Q-6 25 4 28 Q13 31 18 28" stroke="#7dd3fc" stroke-width="1.3" fill="none"/>
+
+                    <!-- Piedra / Teocalli -->
+                    <path d="M-14 25 L-10 17 L10 17 L14 25 Z" fill="#9a5b28" stroke="#5c3312" stroke-width="1.2"/>
+                    <line x1="-6" y1="17" x2="-6" y2="25" stroke="#5c3312" stroke-width="1"/>
+                    <line x1="0" y1="17" x2="0" y2="25" stroke="#5c3312" stroke-width="1"/>
+                    <line x1="6" y1="17" x2="6" y2="25" stroke="#5c3312" stroke-width="1"/>
+
+                    <!-- Nopal -->
+                    <path d="M0 17 L0 3" stroke="#15803d" stroke-width="3.4" stroke-linecap="round"/>
+                    <ellipse cx="-7" cy="9" rx="5.2" ry="3.2" transform="rotate(-24 -7 9)" fill="#16a34a" stroke="#14532d" stroke-width="1"/>
+                    <ellipse cx="7" cy="9" rx="5.2" ry="3.2" transform="rotate(24 7 9)" fill="#16a34a" stroke="#14532d" stroke-width="1"/>
+                    <ellipse cx="0" cy="3" rx="4.5" ry="2.8" fill="#22c55e" stroke="#14532d" stroke-width="1"/>
+                    <!-- Tunas -->
+                    <circle cx="-11" cy="7" r="1.8" fill="#dc2626"/>
+                    <circle cx="11" cy="7" r="1.8" fill="#dc2626"/>
+                    <circle cx="0" cy="-1.2" r="1.7" fill="#dc2626"/>
+
+                    <!-- Corona de encino (izquierda) y laurel (derecha) -->
+                    <path d="M-4 31 C-21 29 -31 13 -28 -6" stroke="#15803d" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                    <path d="M4 31 C21 29 31 13 28 -6" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                    <ellipse cx="-24" cy="19" rx="3.4" ry="1.8" transform="rotate(-35 -24 19)" fill="#166534"/>
+                    <ellipse cx="-28" cy="8" rx="3.4" ry="1.8" transform="rotate(-15 -28 8)" fill="#166534"/>
+                    <ellipse cx="-27" cy="-2" rx="3.2" ry="1.7" transform="rotate(10 -27 -2)" fill="#166534"/>
+                    <ellipse cx="24" cy="19" rx="3.4" ry="1.8" transform="rotate(35 24 19)" fill="#15803d"/>
+                    <ellipse cx="28" cy="8" rx="3.4" ry="1.8" transform="rotate(15 28 8)" fill="#15803d"/>
+                    <ellipse cx="27" cy="-2" rx="3.2" ry="1.7" transform="rotate(-10 27 -2)" fill="#15803d"/>
+                    <!-- Listón tricolor -->
+                    <path d="M-12 31 Q0 35 12 31" stroke="#006847" stroke-width="2.2" fill="none"/>
+                    <path d="M-7 32.5 Q0 35 7 32.5" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+
+                    <!-- Águila real de perfil -->
+                    <!-- Cola -->
+                    <path d="M-4 4 L-15 11 L-11 14 L-2 8 Z" fill="#6b3e18" stroke="#45250b" stroke-width="0.9"/>
+                    <!-- Cuerpo -->
+                    <path d="M-5 4 C-3 -7 6 -12 10 -15 C11 -9 8 2 2 10 Z" fill="#7c471b" stroke="#45250b" stroke-width="1"/>
+                    <!-- Ala extendida -->
+                    <path d="M1 -5 C-7 -18 -21 -22 -28 -16 C-21 -11 -13 -5 -3 1 Z" fill="#8b5222" stroke="#45250b" stroke-width="1"/>
+                    <path d="M-5 -8 L-23 -15" stroke="#45250b" stroke-width="1.1"/>
+                    <path d="M-3 -4 L-19 -11" stroke="#45250b" stroke-width="1.1"/>
+                    <!-- Cabeza y pico -->
+                    <circle cx="10" cy="-16" r="4.3" fill="#7c471b" stroke="#45250b" stroke-width="1"/>
+                    <path d="M14 -16.5 L19.5 -14.5 L16.5 -12.5 L13.8 -14 Z" fill="#eab308" stroke="#854d0e" stroke-width="0.9"/>
+                    <circle cx="11.2" cy="-16.8" r="1.1" fill="#ffffff"/>
+                    <circle cx="11.5" cy="-16.8" r="0.55" fill="#111827"/>
+
+                    <!-- Serpiente en el pico/garra -->
+                    <path d="M17.5 -14 C23 -17 25 -10 20 -7 C16 -4 19 2 24 0" stroke="#22c55e" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+                    <path d="M17.5 -14 C23 -17 25 -10 20 -7 C16 -4 19 2 24 0" stroke="#b91c1c" stroke-width="0.7" stroke-dasharray="2.5 2.5" stroke-linecap="round" fill="none"/>
+                  </g>
+                </svg>
+              </div>
+              <span class="flag-label">México</span>
+            </div>
           </div>
         `;
-        startAutoTimer(8500);
+
+        startAutoTimer(getSlideDurationMs(), triggerTurbulenceAbsorption);
         return;
       }
 
       if (scene.type === 'video_intro') {
         stage.innerHTML = `
           <div class="center-card">
-            <span class="hero-kicker">${scene.kicker}</span>
-            <h1 class="hero-title">${scene.title}</h1>
-            <p class="hero-desc" style="font-size:1.35rem; color:#fff;">${scene.desc}</p>
+            ${scene.kicker ? `<span class="hero-kicker">${scene.kicker}</span>` : ''}
+            <h1 class="hero-title" style="margin-bottom:${scene.desc ? '16px' : '0'};">${scene.title}</h1>
+            ${scene.desc ? `<p class="hero-desc" style="font-size:1.35rem; color:#fff;">${scene.desc}</p>` : ''}
           </div>
         `;
-        startAutoTimer(5500);
+        startAutoTimer(INTRO_DURATION_MS);
         return;
       }
 
       if (scene.type === 'video') {
-        syncAudio('none');
         updateSegments(50);
 
         const video = document.createElement('video');
@@ -766,7 +1682,16 @@
         video.autoplay = true;
         video.controls = true;
         video.playsInline = true;
-        video.muted = isMuted;
+        video.muted = true;
+        video.defaultMuted = true;
+        video.volume = 0;
+
+        video.addEventListener('volumechange', () => {
+          if (!video.muted || video.volume > 0) {
+            video.muted = true;
+            video.volume = 0;
+          }
+        });
 
         video.addEventListener('timeupdate', () => {
           if (video.duration) {
@@ -781,35 +1706,43 @@
         stage.appendChild(video);
         video.play().catch(() => {});
 
-        captionSub.textContent = scene.era;
-        captionSub.style.display = 'block';
-        captionText.textContent = scene.text;
-        captionOverlay.style.display = 'flex';
+        showMediaCaption(scene.text);
         return;
       }
 
       if (scene.type === 'final') {
         updateSegments(100);
-        ambientBg.style.backgroundImage = `url('${SCENES[10].src}')`;
+        ambientBg.style.backgroundImage = `url('${SCENES[11].src}')`;
         stage.innerHTML = `
-          <div class="center-card" style="border-color: var(--gold);">
+          <div id="final-card" class="center-card" style="border-color: var(--gold);">
             <span class="hero-kicker" style="font-size:1rem;">${scene.kicker}</span>
             <h1 class="hero-title" style="font-size: clamp(2.5rem, 6vw, 4.4rem);">${scene.title}</h1>
-            <p class="hero-desc" style="margin-bottom:28px;">${scene.desc}</p>
-            <button class="action-btn" onclick="goToScene(0)">↺ Volver a ver desde el inicio</button>
+            <p class="hero-desc">${scene.desc}</p>
           </div>
         `;
-        launchConfetti();
+        launchAcrobaticPlane();
       }
     }
 
     function nextScene() {
+      const currentScene = SCENES[currentIndex];
+      if (currentScene && currentScene.type === 'turbulence' && turbulenceSubStep === 0) {
+        triggerTurbulenceAbsorption();
+        return;
+      }
+
       if (currentIndex < SCENES.length - 1) {
         goToScene(currentIndex + 1);
       }
     }
 
     function prevScene() {
+      const currentScene = SCENES[currentIndex];
+      if (currentScene && currentScene.type === 'turbulence' && turbulenceSubStep === 1) {
+        goToScene(currentIndex);
+        return;
+      }
+
       if (currentIndex > 0) {
         goToScene(currentIndex - 1);
       }
@@ -821,31 +1754,69 @@
       setTimeout(() => el.classList.remove('show'), 450);
     }
 
-    // Modo Auto (10s) vs Manual
+    function toggleFullScreen() {
+      const doc = document;
+      const docEl = document.documentElement;
+      const isFull = doc.fullscreenElement || doc.webkitFullscreenElement;
+
+      if (!isFull) {
+        const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+        if (req) {
+          req.call(docEl).then(() => {
+            fsBadge.textContent = '⛶ Pantalla Completa';
+            fsBadge.classList.add('show');
+            setTimeout(() => fsBadge.classList.remove('show'), 700);
+          }).catch(() => {});
+        }
+      } else {
+        const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
+        if (exit) {
+          exit.call(doc).then(() => {
+            fsBadge.textContent = '⛶ Salir de Pantalla Completa';
+            fsBadge.classList.add('show');
+            setTimeout(() => fsBadge.classList.remove('show'), 700);
+          }).catch(() => {});
+        }
+      }
+    }
+
+    document.addEventListener('dblclick', (e) => {
+      if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.settings-popover') || e.target.closest('video')) return;
+      toggleFullScreen();
+    });
+
     btnMode.addEventListener('click', (e) => {
       e.stopPropagation();
       isAuto = !isAuto;
       btnMode.classList.toggle('active', isAuto);
-      modeText.textContent = isAuto ? 'Auto (10s)' : 'Manual';
-      const currentScene = SCENES[currentIndex];
-      if (currentScene.type === 'photo' || currentScene.type === 'turbulence' || currentScene.type === 'video_intro') {
-        if (isAuto) startAutoTimer(currentScene.type === 'photo' ? PHOTO_DURATION_MS : 6500);
-        else clearAutoTimer();
+      btnMode.textContent = isAuto ? 'Auto' : 'Manual';
+      if (isAuto) {
+        restartCurrentSceneTimer();
+      } else {
+        clearAutoTimer();
+        updateSegments(100);
       }
     });
 
-    // Silenciar / Activar sonido
+    inputSeconds.addEventListener('change', () => {
+      const parsed = parseInt(inputSeconds.value, 10);
+      slideSeconds = Number.isNaN(parsed) ? 10 : Math.min(120, Math.max(1, parsed));
+      inputSeconds.value = slideSeconds;
+      if (isAuto) {
+        restartCurrentSceneTimer();
+      }
+    });
+
     btnMute.addEventListener('click', (e) => {
       e.stopPropagation();
       isMuted = !isMuted;
-      btnMute.innerHTML = `${isMuted ? '🔇' : '🔊'} <span class="hide-mobile">${isMuted ? 'Silencio' : 'Sonido'}</span>`;
+      btnMute.classList.toggle('active', !isMuted);
+      btnMute.textContent = isMuted ? '🔇 Silencio' : '🔊 Activo';
       Object.values(bgmTracks).forEach(el => el.muted = isMuted);
-      const activeVideo = stage.querySelector('video');
-      if (activeVideo) activeVideo.muted = isMuted;
     });
 
-    // Teclado en PC (Flecha derecha / izquierda)
     document.addEventListener('keydown', (e) => {
+      if (document.activeElement === inputSeconds) return;
       if (e.key === 'ArrowRight') {
         nextScene();
       } else if (e.key === 'ArrowLeft') {
@@ -853,13 +1824,11 @@
       }
     });
 
-    // Doble tap en izquierda / derecha para celular y pantallas táctiles
     let lastTapTime = 0;
     let lastTapSide = null;
 
     document.addEventListener('touchend', (e) => {
-      // Ignorar si se tocó un botón o la barra superior
-      if (e.target.closest('button') || e.target.closest('.top-hud')) return;
+      if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.settings-popover')) return;
 
       const touch = e.changedTouches[0];
       if (!touch) return;
@@ -884,53 +1853,411 @@
       }
     }, { passive: false });
 
-    // Efecto de confeti dorado en la pantalla final
-    let confettiAnimId = null;
-    function launchConfetti() {
-      const canvas = document.getElementById('confetti-canvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+    let planeAnimId = null;
+    let planeResizeHandler = null;
+    let planeBlackoutTimeout = null;
 
-      const colors = ['#f5c96b', '#ffffff', '#fbbf24', '#38bdf8', '#f472b6'];
-      const pieces = Array.from({ length: 130 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height - canvas.height,
-        w: Math.random() * 10 + 5,
-        h: Math.random() * 6 + 4,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        speedY: Math.random() * 2.6 + 1.5,
-        speedX: Math.random() * 1.6 - 0.8,
-        rot: Math.random() * 360
-      }));
-
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        pieces.forEach(p => {
-          p.y += p.speedY;
-          p.x += p.speedX;
-          p.rot += 3;
-          if (p.y > canvas.height) p.y = -10;
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate((p.rot * Math.PI) / 180);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-          ctx.restore();
-        });
-        confettiAnimId = requestAnimationFrame(draw);
-      }
-      draw();
+    function easeInOutCubic(x) {
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     }
 
-    function stopConfetti() {
-      if (confettiAnimId) {
-        cancelAnimationFrame(confettiAnimId);
-        confettiAnimId = null;
-      }
-      const canvas = document.getElementById('confetti-canvas');
+    function easeInExpo(x) {
+      return x === 0 ? 0 : Math.pow(2, 10 * x - 10);
+    }
+
+    function launchAcrobaticPlane() {
+      const canvas = document.getElementById('plane-canvas');
       const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      planeResizeHandler = resize;
+      window.addEventListener('resize', planeResizeHandler);
+
+      let t = 0;
+      let elapsedSec = 0;
+      let lastFrameTime = performance.now();
+      let specialStartTime = null;
+      let blackoutTriggered = false;
+
+      const trail = [];
+      const leftWingTrail = [];
+      const rightWingTrail = [];
+      const sparkles = Array.from({ length: 34 }, (_, idx) => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 1.2 + Math.random() * 2.6,
+        speedY: 0.25 + Math.random() * 0.55,
+        phase: idx * 0.65
+      }));
+
+      let prevX = canvas.width * 0.5;
+      let prevY = canvas.height * 0.5;
+
+      function scheduleLoopFromBlackout() {
+        if (planeBlackoutTimeout) clearTimeout(planeBlackoutTimeout);
+        planeBlackoutTimeout = setTimeout(() => {
+          if (SCENES[currentIndex] && SCENES[currentIndex].type === 'final') {
+            goToScene(0);
+          }
+        }, 3000);
+      }
+
+      function drawSparkles(ctx, time, alphaFactor = 1) {
+        sparkles.forEach(s => {
+          s.y -= s.speedY;
+          if (s.y < -12) {
+            s.y = canvas.height + 12;
+            s.x = Math.random() * canvas.width;
+          }
+          const twinkle = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(time * 3.2 + s.phase));
+          ctx.save();
+          ctx.fillStyle = `rgba(245, 201, 107, ${twinkle * 0.75 * alphaFactor})`;
+          ctx.shadowColor = 'rgba(245, 201, 107, 0.85)';
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      /* Avión estilizado con sombreado metálico, cabina, alas en perspectiva y borde dorado */
+      function drawPlaneIcon(ctx, x, y, angle, scale, alpha = 1, bank = 0, nearMissIntensity = 0) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+
+        const wingSpanY = Math.max(0.28, Math.cos(bank));
+        ctx.scale(scale, scale * wingSpanY);
+
+        ctx.shadowColor = nearMissIntensity > 0.2
+          ? `rgba(255, 232, 168, ${0.55 + nearMissIntensity * 0.45})`
+          : 'rgba(245, 201, 107, 0.85)';
+        ctx.shadowBlur = 14 + nearMissIntensity * 26;
+
+        const tailGrad = ctx.createLinearGradient(-26, -13, -11, 0);
+        tailGrad.addColorStop(0, '#9c6b14');
+        tailGrad.addColorStop(0.55, '#f5c96b');
+        tailGrad.addColorStop(1, '#fff3cc');
+        ctx.fillStyle = tailGrad;
+        ctx.beginPath();
+        ctx.moveTo(-11, -2);
+        ctx.lineTo(-25, -13);
+        ctx.lineTo(-27, -11);
+        ctx.lineTo(-18, 0);
+        ctx.lineTo(-27, 11);
+        ctx.lineTo(-25, 13);
+        ctx.lineTo(-11, 2);
+        ctx.closePath();
+        ctx.fill();
+
+        const wingGrad = ctx.createLinearGradient(-16, -26, 8, 26);
+        wingGrad.addColorStop(0, '#fff7dc');
+        wingGrad.addColorStop(0.35, '#f5c96b');
+        wingGrad.addColorStop(0.75, '#c98a1e');
+        wingGrad.addColorStop(1, '#784e09');
+        ctx.fillStyle = wingGrad;
+        ctx.strokeStyle = 'rgba(255, 244, 204, 0.85)';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(6, -2);
+        ctx.lineTo(-9, -26);
+        ctx.lineTo(-17, -25);
+        ctx.lineTo(-12, -4);
+        ctx.lineTo(-12, 4);
+        ctx.lineTo(-17, 25);
+        ctx.lineTo(-9, 26);
+        ctx.lineTo(6, 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ff5252';
+        ctx.beginPath();
+        ctx.arc(-13, -25.5, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.arc(-13, 25.5, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        const bodyGrad = ctx.createLinearGradient(0, -8, 0, 8);
+        bodyGrad.addColorStop(0, '#ffffff');
+        bodyGrad.addColorStop(0.45, '#e8edf7');
+        bodyGrad.addColorStop(0.8, '#9aa7bd');
+        bodyGrad.addColorStop(1, '#586378');
+        ctx.fillStyle = bodyGrad;
+        ctx.strokeStyle = 'rgba(245, 201, 107, 0.75)';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(27, 0);
+        ctx.bezierCurveTo(18, -5.5, 2, -6.8, -16, -4.5);
+        ctx.lineTo(-22, -2.5);
+        ctx.lineTo(-22, 2.5);
+        ctx.lineTo(-16, 4.5);
+        ctx.bezierCurveTo(2, 6.8, 18, 5.5, 27, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        const noseGrad = ctx.createLinearGradient(17, -4, 27, 4);
+        noseGrad.addColorStop(0, '#d89b2b');
+        noseGrad.addColorStop(0.5, '#ffe39f');
+        noseGrad.addColorStop(1, '#b87914');
+        ctx.fillStyle = noseGrad;
+        ctx.beginPath();
+        ctx.moveTo(27, 0);
+        ctx.lineTo(17, -4.2);
+        ctx.lineTo(17, 4.2);
+        ctx.closePath();
+        ctx.fill();
+
+        const canopyGrad = ctx.createLinearGradient(3, -3.5, 14, 3.5);
+        canopyGrad.addColorStop(0, '#0f172a');
+        canopyGrad.addColorStop(0.55, '#1e3a5f');
+        canopyGrad.addColorStop(1, '#7dd3fc');
+        ctx.fillStyle = canopyGrad;
+        ctx.beginPath();
+        ctx.ellipse(9.5, 0, 5.8, 2.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+        ctx.beginPath();
+        ctx.ellipse(10.8, -0.9, 2.5, 0.85, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function getWingTipPos(x, y, angle, scale, bank, sideSign) {
+        const wingSpanY = Math.max(0.28, Math.cos(bank));
+        const localX = -13 * scale;
+        const localY = sideSign * 24.5 * scale * wingSpanY;
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+        return {
+          x: x + localX * cosA - localY * sinA,
+          y: y + localX * sinA + localY * cosA
+        };
+      }
+
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+        elapsedSec += dt;
+        t += 0.016;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+
+        if (elapsedSec < 10) {
+          drawSparkles(ctx, t, 1);
+
+          const loopR = Math.min(w, h) * 0.12;
+          const x = cx + Math.sin(t * 0.75) * (w * 0.38) + Math.cos(t * 2.25) * loopR;
+          const y = cy + Math.sin(t * 1.15) * (h * 0.34) + Math.sin(t * 2.25) * loopR;
+
+          const dx = x - prevX;
+          const dy = y - prevY;
+          const angle = Math.atan2(dy, dx);
+          const scale = 1.08 + Math.sin(t * 2.25) * 0.22;
+          const bank = Math.sin(t * 2.25) * 0.75;
+
+          trail.push({ x, y });
+          if (trail.length > 95) trail.shift();
+
+          const tipL = getWingTipPos(x, y, angle, scale, bank, -1);
+          const tipR = getWingTipPos(x, y, angle, scale, bank, 1);
+          leftWingTrail.push(tipL);
+          rightWingTrail.push(tipR);
+          if (leftWingTrail.length > 36) leftWingTrail.shift();
+          if (rightWingTrail.length > 36) rightWingTrail.shift();
+
+          for (let i = 1; i < leftWingTrail.length; i++) {
+            const a = (i / leftWingTrail.length) * 0.36;
+            ctx.strokeStyle = `rgba(255, 248, 220, ${a})`;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(leftWingTrail[i - 1].x, leftWingTrail[i - 1].y);
+            ctx.lineTo(leftWingTrail[i].x, leftWingTrail[i].y);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(rightWingTrail[i - 1].x, rightWingTrail[i - 1].y);
+            ctx.lineTo(rightWingTrail[i].x, rightWingTrail[i].y);
+            ctx.stroke();
+          }
+
+          for (let i = 1; i < trail.length; i++) {
+            const p0 = trail[i - 1];
+            const p1 = trail[i];
+            const alpha = (i / trail.length) * 0.65;
+            ctx.strokeStyle = `rgba(245, 201, 107, ${alpha})`;
+            ctx.lineWidth = (i / trail.length) * 4.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
+
+          drawPlaneIcon(ctx, x, y, angle, scale, 1, bank, 0);
+          prevX = x;
+          prevY = y;
+          planeAnimId = requestAnimationFrame(animate);
+          return;
+        }
+
+        if (specialStartTime === null) {
+          specialStartTime = elapsedSec;
+        }
+        const s = elapsedSec - specialStartTime;
+
+        const pBL = { x: w * 0.13, y: h * 0.84 };
+        const pBR = { x: w * 0.87, y: h * 0.80 };
+
+        let x = cx;
+        let y = cy;
+        let angle = 0;
+        let scale = 1.15;
+        let bank = 0;
+        let nearMissIntensity = 0;
+        let planeAlpha = 1;
+        let sparkleFactor = Math.max(0, 1 - s / 1.4);
+
+        if (sparkleFactor > 0) {
+          drawSparkles(ctx, t, sparkleFactor);
+        }
+
+        if (s < 1.1) {
+          const k = easeInOutCubic(s / 1.1);
+          x = prevX + (pBL.x - prevX) * k;
+          y = prevY + (pBL.y - prevY) * k;
+          angle = Math.atan2(pBL.y - prevY, pBL.x - prevX);
+          scale = 1.18 - 0.12 * k;
+          bank = -0.55 * (1 - k) - 0.35 * k;
+        } else if (s < 2.65) {
+          const k = easeInOutCubic((s - 1.1) / 1.55);
+          const arcLift = Math.sin(k * Math.PI) * (h * 0.09);
+          x = pBL.x + (pBR.x - pBL.x) * k;
+          y = pBL.y + (pBR.y - pBL.y) * k - arcLift;
+          const nextK = Math.min(1, k + 0.03);
+          const nextX = pBL.x + (pBR.x - pBL.x) * nextK;
+          const nextY = pBL.y + (pBR.y - pBL.y) * nextK - Math.sin(nextK * Math.PI) * (h * 0.09);
+          angle = Math.atan2(nextY - y, nextX - x);
+          scale = 1.06 + 0.24 * k;
+          bank = Math.sin(k * Math.PI) * 0.85;
+        } else if (s < 3.65) {
+          const k = easeInExpo((s - 2.65) / 1.0);
+          x = pBR.x + (cx - pBR.x) * k;
+          y = pBR.y + (cy - pBR.y) * k;
+          angle = Math.atan2(cy - pBR.y, cx - pBR.x) - 0.16 * (1 - k);
+          const maxCoverScale = Math.max(w, h) / 26;
+          scale = 1.3 + maxCoverScale * Math.pow(k, 1.4);
+          bank = 0.85 * (1 - k);
+          nearMissIntensity = k;
+        } else if (s < 4.15) {
+          const k = (s - 3.65) / 0.5;
+          const maxCoverScale = Math.max(w, h) / 26;
+          x = cx + w * 0.38 * k;
+          y = cy - h * 0.14 * k;
+          angle = Math.atan2(-h * 0.14, w * 0.38);
+          scale = (1.3 + maxCoverScale) * (1 + k * 0.7);
+          bank = -0.25;
+          nearMissIntensity = Math.max(0, 1 - k * 1.2);
+          planeAlpha = Math.max(0, 1 - k * 1.45);
+
+          if (!blackoutTriggered && k >= 0.45) {
+            blackoutTriggered = true;
+            document.body.classList.add('blackout-final');
+          }
+        } else {
+          document.body.classList.add('blackout-final');
+          stopAcrobaticPlane();
+          scheduleLoopFromBlackout();
+          return;
+        }
+
+        trail.push({ x, y });
+        if (trail.length > 48) trail.shift();
+
+        const tipL = getWingTipPos(x, y, angle, scale, bank, -1);
+        const tipR = getWingTipPos(x, y, angle, scale, bank, 1);
+        leftWingTrail.push(tipL);
+        rightWingTrail.push(tipR);
+        if (leftWingTrail.length > 26) leftWingTrail.shift();
+        if (rightWingTrail.length > 26) rightWingTrail.shift();
+
+        for (let i = 1; i < leftWingTrail.length; i++) {
+          const a = (i / leftWingTrail.length) * 0.32 * planeAlpha;
+          ctx.strokeStyle = `rgba(255, 248, 220, ${a})`;
+          ctx.lineWidth = Math.min(12, 1.8 * Math.min(scale, 3));
+          ctx.beginPath();
+          ctx.moveTo(leftWingTrail[i - 1].x, leftWingTrail[i - 1].y);
+          ctx.lineTo(leftWingTrail[i].x, leftWingTrail[i].y);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(rightWingTrail[i - 1].x, rightWingTrail[i - 1].y);
+          ctx.lineTo(rightWingTrail[i].x, rightWingTrail[i].y);
+          ctx.stroke();
+        }
+
+        for (let i = 1; i < trail.length; i++) {
+          const p0 = trail[i - 1];
+          const p1 = trail[i];
+          const alpha = (i / trail.length) * 0.55 * planeAlpha;
+          ctx.strokeStyle = `rgba(245, 201, 107, ${alpha})`;
+          ctx.lineWidth = Math.min(20, (i / trail.length) * 4.5 * Math.min(scale, 3.4));
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+        }
+
+        drawPlaneIcon(ctx, x, y, angle, scale, planeAlpha, bank, nearMissIntensity);
+
+        if (s < 1.1) {
+          prevX = x;
+          prevY = y;
+        }
+
+        planeAnimId = requestAnimationFrame(animate);
+      }
+
+      planeAnimId = requestAnimationFrame(animate);
+    }
+
+    function stopAcrobaticPlane() {
+      if (planeAnimId) {
+        cancelAnimationFrame(planeAnimId);
+        planeAnimId = null;
+      }
+      if (planeResizeHandler) {
+        window.removeEventListener('resize', planeResizeHandler);
+        planeResizeHandler = null;
+      }
+      if (planeBlackoutTimeout) {
+        clearTimeout(planeBlackoutTimeout);
+        planeBlackoutTimeout = null;
+      }
+      const canvas = document.getElementById('plane-canvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
     }
 
     buildSegments();
