@@ -1059,6 +1059,7 @@
   <script>
     const INTRO_DURATION_MS = 5500;
     let slideSeconds = 10;
+    let pseudoFullScreen = false;
 
     function getSlideDurationMs() {
       return Math.max(1, slideSeconds) * 1000;
@@ -1218,6 +1219,7 @@
     let elapsedMs = 0;
     let currentAudioKey = null;
     let hudCollapseTimeout = null;
+    let activeSceneVideo = null;
 
     const stage = document.getElementById('stage');
     const ambientBg = document.getElementById('ambient-bg');
@@ -1254,7 +1256,6 @@
       });
     });
 
-    /* Apertura horizontal limpia en todos los textos de fotos y videos; queda estático al terminar */
     function showMediaCaption(text) {
       captionOverlay.style.display = 'none';
       captionText.className = 'caption-text';
@@ -1370,6 +1371,17 @@
       currentAudioKey = trackKey;
     }
 
+    function tryPlayActiveSceneVideo() {
+      if (!activeSceneVideo) return;
+      activeSceneVideo.muted = true;
+      activeSceneVideo.defaultMuted = true;
+      activeSceneVideo.volume = 0;
+      const p = activeSceneVideo.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {});
+      }
+    }
+
     function unlockInitialAudio() {
       const scene = SCENES[currentIndex];
       if (scene && scene.audio) {
@@ -1380,6 +1392,7 @@
           track.play().catch(() => {});
         }
       }
+      tryPlayActiveSceneVideo();
     }
     document.addEventListener('pointerdown', unlockInitialAudio);
 
@@ -1451,6 +1464,13 @@
     function goToScene(index) {
       if (index < 0) index = 0;
       if (index >= SCENES.length) index = SCENES.length - 1;
+
+      if (activeSceneVideo) {
+        activeSceneVideo.pause();
+        activeSceneVideo.removeAttribute('src');
+        activeSceneVideo.load();
+        activeSceneVideo = null;
+      }
 
       const prevIdx = currentIndex;
       currentIndex = index;
@@ -1596,29 +1616,20 @@
                   <rect width="100" height="200" x="100" fill="url(#mexWhite)"/>
                   <rect width="100" height="200" x="200" fill="url(#mexRed)"/>
 
-                  <!-- Escudo Nacional de México estilizado -->
                   <g transform="translate(150, 100)">
-                    <!-- Agua (Lago de Texcoco) -->
                     <path d="M-22 25 Q-11 21 0 25 Q11 29 22 25 L22 33 L-22 33 Z" fill="#1d6fa5" stroke="#0c4a6e" stroke-width="1"/>
                     <path d="M-16 28 Q-6 25 4 28 Q13 31 18 28" stroke="#7dd3fc" stroke-width="1.3" fill="none"/>
-
-                    <!-- Piedra / Teocalli -->
                     <path d="M-14 25 L-10 17 L10 17 L14 25 Z" fill="#9a5b28" stroke="#5c3312" stroke-width="1.2"/>
                     <line x1="-6" y1="17" x2="-6" y2="25" stroke="#5c3312" stroke-width="1"/>
                     <line x1="0" y1="17" x2="0" y2="25" stroke="#5c3312" stroke-width="1"/>
                     <line x1="6" y1="17" x2="6" y2="25" stroke="#5c3312" stroke-width="1"/>
-
-                    <!-- Nopal -->
                     <path d="M0 17 L0 3" stroke="#15803d" stroke-width="3.4" stroke-linecap="round"/>
                     <ellipse cx="-7" cy="9" rx="5.2" ry="3.2" transform="rotate(-24 -7 9)" fill="#16a34a" stroke="#14532d" stroke-width="1"/>
                     <ellipse cx="7" cy="9" rx="5.2" ry="3.2" transform="rotate(24 7 9)" fill="#16a34a" stroke="#14532d" stroke-width="1"/>
                     <ellipse cx="0" cy="3" rx="4.5" ry="2.8" fill="#22c55e" stroke="#14532d" stroke-width="1"/>
-                    <!-- Tunas -->
                     <circle cx="-11" cy="7" r="1.8" fill="#dc2626"/>
                     <circle cx="11" cy="7" r="1.8" fill="#dc2626"/>
                     <circle cx="0" cy="-1.2" r="1.7" fill="#dc2626"/>
-
-                    <!-- Corona de encino (izquierda) y laurel (derecha) -->
                     <path d="M-4 31 C-21 29 -31 13 -28 -6" stroke="#15803d" stroke-width="2.6" stroke-linecap="round" fill="none"/>
                     <path d="M4 31 C21 29 31 13 28 -6" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
                     <ellipse cx="-24" cy="19" rx="3.4" ry="1.8" transform="rotate(-35 -24 19)" fill="#166534"/>
@@ -1627,26 +1638,17 @@
                     <ellipse cx="24" cy="19" rx="3.4" ry="1.8" transform="rotate(35 24 19)" fill="#15803d"/>
                     <ellipse cx="28" cy="8" rx="3.4" ry="1.8" transform="rotate(15 28 8)" fill="#15803d"/>
                     <ellipse cx="27" cy="-2" rx="3.2" ry="1.7" transform="rotate(-10 27 -2)" fill="#15803d"/>
-                    <!-- Listón tricolor -->
                     <path d="M-12 31 Q0 35 12 31" stroke="#006847" stroke-width="2.2" fill="none"/>
                     <path d="M-7 32.5 Q0 35 7 32.5" stroke="#ffffff" stroke-width="1.2" fill="none"/>
-
-                    <!-- Águila real de perfil -->
-                    <!-- Cola -->
                     <path d="M-4 4 L-15 11 L-11 14 L-2 8 Z" fill="#6b3e18" stroke="#45250b" stroke-width="0.9"/>
-                    <!-- Cuerpo -->
                     <path d="M-5 4 C-3 -7 6 -12 10 -15 C11 -9 8 2 2 10 Z" fill="#7c471b" stroke="#45250b" stroke-width="1"/>
-                    <!-- Ala extendida -->
                     <path d="M1 -5 C-7 -18 -21 -22 -28 -16 C-21 -11 -13 -5 -3 1 Z" fill="#8b5222" stroke="#45250b" stroke-width="1"/>
                     <path d="M-5 -8 L-23 -15" stroke="#45250b" stroke-width="1.1"/>
                     <path d="M-3 -4 L-19 -11" stroke="#45250b" stroke-width="1.1"/>
-                    <!-- Cabeza y pico -->
                     <circle cx="10" cy="-16" r="4.3" fill="#7c471b" stroke="#45250b" stroke-width="1"/>
                     <path d="M14 -16.5 L19.5 -14.5 L16.5 -12.5 L13.8 -14 Z" fill="#eab308" stroke="#854d0e" stroke-width="0.9"/>
                     <circle cx="11.2" cy="-16.8" r="1.1" fill="#ffffff"/>
                     <circle cx="11.5" cy="-16.8" r="0.55" fill="#111827"/>
-
-                    <!-- Serpiente en el pico/garra -->
                     <path d="M17.5 -14 C23 -17 25 -10 20 -7 C16 -4 19 2 24 0" stroke="#22c55e" stroke-width="2.1" stroke-linecap="round" fill="none"/>
                     <path d="M17.5 -14 C23 -17 25 -10 20 -7 C16 -4 19 2 24 0" stroke="#b91c1c" stroke-width="0.7" stroke-dasharray="2.5 2.5" stroke-linecap="round" fill="none"/>
                   </g>
@@ -1674,17 +1676,23 @@
       }
 
       if (scene.type === 'video') {
-        updateSegments(50);
+        updateSegments(25);
 
         const video = document.createElement('video');
         video.className = 'media-video';
-        video.src = scene.src;
+        video.playsInline = true;
+        video.setAttribute('playsinline', '');
+        video.setAttribute('webkit-playsinline', '');
+        video.setAttribute('x5-playsinline', '');
+        video.preload = 'auto';
         video.autoplay = true;
         video.controls = true;
-        video.playsInline = true;
         video.muted = true;
         video.defaultMuted = true;
         video.volume = 0;
+        video.src = scene.src;
+
+        activeSceneVideo = video;
 
         video.addEventListener('volumechange', () => {
           if (!video.muted || video.volume > 0) {
@@ -1692,6 +1700,18 @@
             video.volume = 0;
           }
         });
+
+        const kickPlay = () => {
+          if (activeSceneVideo === video && video.paused) {
+            video.muted = true;
+            video.play().catch(() => {});
+          }
+        };
+
+        video.addEventListener('loadedmetadata', kickPlay);
+        video.addEventListener('loadeddata', kickPlay);
+        video.addEventListener('canplay', kickPlay);
+        video.addEventListener('canplaythrough', kickPlay);
 
         video.addEventListener('timeupdate', () => {
           if (video.duration) {
@@ -1704,7 +1724,10 @@
         });
 
         stage.appendChild(video);
-        video.play().catch(() => {});
+        video.load();
+        kickPlay();
+        setTimeout(kickPlay, 180);
+        setTimeout(kickPlay, 600);
 
         showMediaCaption(scene.text);
         return;
@@ -1754,31 +1777,92 @@
       setTimeout(() => el.classList.remove('show'), 450);
     }
 
+    function isCurrentlyFullScreen() {
+      const doc = document;
+      return Boolean(
+        doc.fullscreenElement ||
+        doc.webkitFullscreenElement ||
+        doc.mozFullScreenElement ||
+        doc.msFullscreenElement ||
+        pseudoFullScreen
+      );
+    }
+
     function toggleFullScreen() {
       const doc = document;
       const docEl = document.documentElement;
-      const isFull = doc.fullscreenElement || doc.webkitFullscreenElement;
+      const isFull = isCurrentlyFullScreen();
 
       if (!isFull) {
-        const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+        const req =
+          docEl.requestFullscreen ||
+          docEl.webkitRequestFullscreen ||
+          docEl.mozRequestFullScreen ||
+          docEl.msRequestFullscreen;
+
         if (req) {
-          req.call(docEl).then(() => {
-            fsBadge.textContent = '⛶ Pantalla Completa';
-            fsBadge.classList.add('show');
-            setTimeout(() => fsBadge.classList.remove('show'), 700);
-          }).catch(() => {});
+          try {
+            const res = req.call(docEl);
+            if (res && typeof res.then === 'function') {
+              res.then(() => {
+                pseudoFullScreen = true;
+                fsBadge.textContent = '⛶ Pantalla Completa';
+                fsBadge.classList.add('show');
+                setTimeout(() => fsBadge.classList.remove('show'), 700);
+              }).catch(() => {
+                pseudoFullScreen = true;
+                fsBadge.textContent = '⛶ Pantalla Completa';
+                fsBadge.classList.add('show');
+                setTimeout(() => fsBadge.classList.remove('show'), 700);
+              });
+              return;
+            }
+          } catch (_) {}
         }
+
+        pseudoFullScreen = true;
+        fsBadge.textContent = '⛶ Pantalla Completa';
+        fsBadge.classList.add('show');
+        setTimeout(() => fsBadge.classList.remove('show'), 700);
       } else {
-        const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
-        if (exit) {
-          exit.call(doc).then(() => {
-            fsBadge.textContent = '⛶ Salir de Pantalla Completa';
-            fsBadge.classList.add('show');
-            setTimeout(() => fsBadge.classList.remove('show'), 700);
-          }).catch(() => {});
+        const exit =
+          doc.exitFullscreen ||
+          doc.webkitExitFullscreen ||
+          doc.mozCancelFullScreen ||
+          doc.msExitFullscreen;
+
+        if (exit && (doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement)) {
+          try {
+            const res = exit.call(doc);
+            if (res && typeof res.then === 'function') {
+              res.then(() => {
+                pseudoFullScreen = false;
+                fsBadge.textContent = '⛶ Salir de Pantalla Completa';
+                fsBadge.classList.add('show');
+                setTimeout(() => fsBadge.classList.remove('show'), 700);
+              }).catch(() => {
+                pseudoFullScreen = false;
+                fsBadge.textContent = '⛶ Salir de Pantalla Completa';
+                fsBadge.classList.add('show');
+                setTimeout(() => fsBadge.classList.remove('show'), 700);
+              });
+              return;
+            }
+          } catch (_) {}
         }
+
+        pseudoFullScreen = false;
+        fsBadge.textContent = '⛶ Salir de Pantalla Completa';
+        fsBadge.classList.add('show');
+        setTimeout(() => fsBadge.classList.remove('show'), 700);
       }
     }
+
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(evName => {
+      document.addEventListener(evName, () => {
+        pseudoFullScreen = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      });
+    });
 
     document.addEventListener('dblclick', (e) => {
       if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.settings-popover') || e.target.closest('video')) return;
@@ -1824,33 +1908,48 @@
       }
     });
 
+    /* Doble tap = pantalla completa (entrar/salir). Un tap pegado a izquierda o derecha = avanzar/retroceder. */
     let lastTapTime = 0;
-    let lastTapSide = null;
+    let singleEdgeTapTimeout = null;
+    const EDGE_ZONE_PX = 64;
 
     document.addEventListener('touchend', (e) => {
-      if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.settings-popover')) return;
+      if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.settings-popover') || e.target.closest('video')) return;
 
       const touch = e.changedTouches[0];
       if (!touch) return;
 
       const now = Date.now();
-      const side = touch.clientX < window.innerWidth / 2 ? 'left' : 'right';
+      const x = touch.clientX;
+      const w = window.innerWidth;
 
-      if (now - lastTapTime < 350 && lastTapSide === side) {
+      if (now - lastTapTime < 340) {
         e.preventDefault();
-        if (side === 'left') {
+        if (singleEdgeTapTimeout) {
+          clearTimeout(singleEdgeTapTimeout);
+          singleEdgeTapTimeout = null;
+        }
+        lastTapTime = 0;
+        toggleFullScreen();
+        return;
+      }
+
+      lastTapTime = now;
+
+      if (singleEdgeTapTimeout) {
+        clearTimeout(singleEdgeTapTimeout);
+      }
+
+      singleEdgeTapTimeout = setTimeout(() => {
+        singleEdgeTapTimeout = null;
+        if (x <= EDGE_ZONE_PX) {
           showTapBadge('left');
           prevScene();
-        } else {
+        } else if (x >= w - EDGE_ZONE_PX) {
           showTapBadge('right');
           nextScene();
         }
-        lastTapTime = 0;
-        lastTapSide = null;
-      } else {
-        lastTapTime = now;
-        lastTapSide = side;
-      }
+      }, 345);
     }, { passive: false });
 
     let planeAnimId = null;
@@ -1925,7 +2024,6 @@
         });
       }
 
-      /* Avión estilizado con sombreado metálico, cabina, alas en perspectiva y borde dorado */
       function drawPlaneIcon(ctx, x, y, angle, scale, alpha = 1, bank = 0, nearMissIntensity = 0) {
         if (alpha <= 0.01) return;
         ctx.save();
